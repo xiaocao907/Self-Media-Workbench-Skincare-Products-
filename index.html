@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OEM 获客运营驾驶舱</title>
+<style>
+:root{
+  --bg:#f3f4f7; --card:#ffffff; --border:#e8eaef; --border-strong:#d8dbe2;
+  --text:#14171f; --text-sub:#5c6472; --text-mut:#8b93a4;
+  --brand:#3b6ef5; --brand-soft:#edf2ff; --brand-dark:#2850c9;
+  --a:#3b6ef5; --a-soft:#edf2ff; --b:#7c4dff; --b-soft:#f1ecff;
+  --ok:#17a45a; --ok-soft:#e9f8ef; --warn:#e08a00; --warn-soft:#fdf4e4;
+  --err:#e5484d; --err-soft:#fdecec;
+  --shadow-sm:0 1px 2px rgba(18,22,33,.04),0 1px 3px rgba(18,22,33,.05);
+  --shadow:0 1px 2px rgba(18,22,33,.03),0 4px 14px rgba(18,22,33,.05);
+  --shadow-lg:0 12px 32px rgba(18,22,33,.12);
+  --r:12px; --r-sm:8px;
+  --plat-douyin:#161823; --plat-douyin-soft:#f0f0f3;
+  --plat-xhs:#ff2442; --plat-xhs-soft:#fff0f2;
+  --plat-sph:#fa9d3b; --plat-sph-soft:#fff5e8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--text); font-size:14px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:14px}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--text)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#d3d7df;border-radius:6px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#b7bdc8;background-clip:content-box}
+
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{
+  width:224px;min-width:224px;background:#ffffff;border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:20px 14px;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 20px}
+.brand-logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#4f7cff,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0;box-shadow:0 4px 12px rgba(80,120,255,.3)}
+.brand-name{font-weight:700;font-size:15px;letter-spacing:.2px}
+.brand-sub{font-size:11px;color:var(--text-mut);margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:3px;margin-top:2px}
+.nav-group{font-size:11px;color:var(--text-mut);padding:14px 12px 6px;font-weight:600;letter-spacing:.5px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;color:var(--text-sub);
+  font-weight:500;transition:all .16s;position:relative;cursor:pointer;
+}
+.nav-item:hover{background:#f4f5f8;color:var(--text)}
+.nav-item.active{background:var(--brand-soft);color:var(--brand-dark);font-weight:600}
+.nav-item.active::before{content:"";position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--brand);border-radius:0 3px 3px 0}
+.nav-item .ico{width:19px;height:19px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.nav-item .badge{margin-left:auto;background:#eef0f4;color:var(--text-mut);font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600;min-width:20px;text-align:center}
+.nav-item.active .badge{background:#dbe6ff;color:var(--brand-dark)}
+.sidebar-foot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--border);font-size:11px;color:var(--text-mut);line-height:1.7}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{
+  height:60px;min-height:60px;background:#ffffff;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;padding:0 26px;
+}
+.topbar h1{font-size:17px;font-weight:700;letter-spacing:.2px}
+.topbar .crumb{font-size:12px;color:var(--text-mut);margin-top:1px}
+.topbar .spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 15px;border-radius:9px;font-weight:600;font-size:13px;transition:all .16s;border:1px solid transparent;letter-spacing:.2px}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(59,110,245,.28)}
+.btn-primary:hover{background:var(--brand-dark)}
+.btn-danger{background:var(--err);color:#fff;box-shadow:0 2px 8px rgba(229,72,77,.28)}
+.btn-danger:hover{background:#d03a3f}
+.btn-ghost{background:#fff;border-color:var(--border-strong);color:var(--text-sub)}
+.btn-ghost:hover{background:#f5f6f9;color:var(--text);border-color:#c6cbd5}
+.btn-soft{background:var(--brand-soft);color:var(--brand-dark)}
+.btn-soft:hover{background:#dfe9ff}
+.btn-sm{padding:5px 11px;font-size:12px;border-radius:8px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.icon-btn{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:var(--text-sub)}
+.icon-btn:hover{background:#f4f5f8;color:var(--text)}
+
+.content{flex:1;overflow-y:auto;padding:24px 26px}
+.page{display:none;max-width:1320px;margin:0 auto}
+.page.active{display:block}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.stat-card .accent{position:absolute;left:0;top:0;bottom:0;width:4px}
+.stat-card .label{font-size:12px;color:var(--text-sub);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.stat-card .value{font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1}
+.stat-card .delta{font-size:12px;margin-top:8px;color:var(--text-mut)}
+.stat-card .delta b{color:var(--text-sub);font-weight:600}
+
+.panel{background:#fff;border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);margin-bottom:18px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+.panel-head h3{font-size:15px;font-weight:700}
+.panel-head .hint{font-size:12px;color:var(--text-mut)}
+.panel-body{padding:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--text-mut);font-weight:600;font-size:12px;padding:11px 16px;border-bottom:1px solid var(--border);background:#fafbfd;white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#fafbfd}
+.link{color:var(--brand);text-decoration:none;font-weight:600}
+.link:hover{text-decoration:underline}
+
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap}
+.tag-a{background:var(--a-soft);color:var(--a)}
+.tag-b{background:var(--b-soft);color:var(--b)}
+.tag-ok{background:var(--ok-soft);color:var(--ok)}
+.tag-warn{background:var(--warn-soft);color:var(--warn)}
+.tag-mut{background:#f0f1f4;color:var(--text-sub)}
+.tag-err{background:var(--err-soft);color:var(--err)}
+.tag-douyin{background:var(--plat-douyin-soft);color:var(--plat-douyin)}
+.tag-xhs{background:var(--plat-xhs-soft);color:var(--plat-xhs)}
+.tag-sph{background:var(--plat-sph-soft);color:var(--plat-sph)}
+
+.topic-list{display:flex;flex-direction:column;gap:12px}
+.topic-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow-sm);transition:all .16s;cursor:pointer;position:relative}
+.topic-card:hover{border-color:#c9d4ff;box-shadow:var(--shadow)}
+.topic-card.done{opacity:.52}
+.topic-card.done .t-title{text-decoration:line-through}
+.topic-card .t-top{display:flex;align-items:flex-start;gap:12px}
+.t-line{width:4px;align-self:stretch;border-radius:3px;flex-shrink:0}
+.t-line.a{background:var(--a)} .t-line.b{background:var(--b)}
+.t-title{font-size:15px;font-weight:700;line-height:1.45;letter-spacing:.1px}
+.t-hook{font-size:13px;color:var(--text-sub);margin-top:6px;display:flex;align-items:flex-start;gap:7px}
+.t-hook .ico-h{color:var(--brand);font-weight:700;flex-shrink:0}
+.t-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.t-actions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.t-actions .spacer{flex:1}
+.t-actions .hint-mini{font-size:11.5px;color:var(--text-mut)}
+
+.t-detail{margin-top:14px;padding-top:16px;border-top:1px dashed var(--border-strong);display:none}
+.t-detail.open{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.detail-block{background:#fafbfd;border:1px solid var(--border);border-radius:9px;padding:13px}
+.detail-block h4{font-size:12px;color:var(--text-mut);margin-bottom:9px;font-weight:700;letter-spacing:.3px}
+.detail-block ul{list-style:none;font-size:13px}
+.detail-block li{padding:4px 0;color:var(--text-sub);display:flex;gap:6px}
+.detail-block li::before{content:"·";color:var(--brand);font-weight:700}
+
+.modal-mask{position:fixed;inset:0;background:rgba(15,18,28,.46);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;backdrop-filter:blur(2px)}
+.modal-mask.open{display:flex;animation:fade .18s}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:580px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid var(--border)}
+.modal-head h2{font-size:16px;font-weight:700}
+.modal-body{padding:22px 24px}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+.confirm-modal{background:#fff;border-radius:16px;width:100%;max-width:400px;box-shadow:var(--shadow-lg);padding:26px 24px 22px;text-align:center;animation:pop .18s}
+.confirm-modal .cm-title{font-size:16px;font-weight:700;margin-bottom:8px}
+.confirm-modal .cm-msg{font-size:13.5px;color:var(--text-sub);line-height:1.6;margin-bottom:22px;word-break:break-all}
+.confirm-modal .cm-btns{display:flex;gap:10px;justify-content:center}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text-sub)}
+.field label .req{color:var(--err)}
+.field input,.field select,.field textarea{width:100%;padding:10px 13px;border:1px solid var(--border-strong);border-radius:9px;background:#fff;outline:none;transition:all .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(59,110,245,.13)}
+.field textarea{resize:vertical;min-height:70px}
+.field .tip{font-size:11.5px;color:var(--text-mut);margin-top:5px}
+.field code{background:#f0f1f4;padding:1px 6px;border-radius:4px;font-size:11px}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+.plat-seg{display:flex;gap:6px;flex-wrap:wrap}
+.plat-seg .popt{flex:1;min-width:80px;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border:1.5px solid var(--border-strong);border-radius:9px;font-size:13px;font-weight:600;color:var(--text-sub);cursor:pointer;transition:all .15s;background:#fff}
+.plat-seg .popt.on{background:#fff}
+.plat-seg .popt.pdouyin.on{border-color:var(--plat-douyin);color:var(--plat-douyin);box-shadow:0 0 0 3px rgba(22,24,35,.08)}
+.plat-seg .popt.pxhs.on{border-color:var(--plat-xhs);color:var(--plat-xhs);box-shadow:0 0 0 3px rgba(255,36,66,.08)}
+.plat-seg .popt.psph.on{border-color:var(--plat-sph);color:var(--plat-sph);box-shadow:0 0 0 3px rgba(250,157,59,.1)}
+
+.empty{text-align:center;padding:54px 20px;color:var(--text-mut)}
+.empty .big{font-size:42px;margin-bottom:14px}
+.empty p{font-size:14px;margin-bottom:6px}
+.empty .sub{font-size:12px}
+
+.sync-status{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--text-mut);padding:7px 12px;border-radius:9px;background:#f6f7f9;border:1px solid var(--border)}
+.sync-status .spinner{width:14px;height:14px;border:2px solid #d8dbe2;border-top-color:var(--brand);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{position:fixed;top:22px;right:22px;background:#171a22;color:#fff;padding:13px 20px;border-radius:11px;font-size:13px;z-index:200;box-shadow:var(--shadow-lg);display:none;animation:slidein .28s}
+.toast.show{display:block}
+@keyframes slidein{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.bar-label{width:34px;text-align:right;font-size:12px;color:var(--text-sub);flex-shrink:0;font-weight:600}
+.bar-track{flex:1;height:14px;background:#f0f1f4;border-radius:7px;overflow:hidden}
+.bar-fill{height:100%;border-radius:7px;transition:width .5s}
+.bar-val{width:52px;font-size:12px;color:var(--text-sub);flex-shrink:0;font-weight:600}
+
+.source-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.source-item{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--border);border-radius:10px;transition:all .15s;background:#fff}
+.source-item:hover{border-color:#c9d4ff;box-shadow:var(--shadow);transform:translateY(-1px)}
+.source-rank{width:30px;height:30px;border-radius:8px;background:var(--brand-soft);color:var(--brand-dark);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.source-info{flex:1;min-width:0}
+.source-info .s-title{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.source-info .s-meta{font-size:11px;color:var(--text-mut);margin-top:2px}
+.hot-view{color:var(--err);font-weight:700;font-size:12.5px;flex-shrink:0}
+
+/* 执行看板 */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:start}
+.board-col{background:#f7f8fa;border:1px solid var(--border);border-radius:var(--r);min-height:200px;display:flex;flex-direction:column;transition:background .15s}
+.board-col-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.board-col-head .bc-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.board-col-head .bc-name{font-weight:700;font-size:14px;border:none;background:transparent;color:var(--text);outline:none;padding:1px 3px;border-radius:5px;min-width:0;width:52px}
+.board-col-head .bc-name:hover{background:#fff;box-shadow:0 0 0 1px var(--border-strong)}
+.board-col-head .bc-name:focus{background:#fff;box-shadow:0 0 0 2px var(--brand)}
+.board-col-head .bc-owner{font-size:11px;color:var(--text-mut)}
+.board-col-head .bc-count{margin-left:auto;background:#fff;border:1px solid var(--border);color:var(--text-sub);font-size:12px;font-weight:600;padding:1px 9px;border-radius:10px}
+.bc-del{opacity:0;transition:opacity .15s;color:var(--text-mut);font-size:15px;line-height:1;padding:2px 5px;border-radius:6px}
+.board-col-head:hover .bc-del{opacity:.7}
+.bc-del:hover{opacity:1;color:var(--err);background:var(--err-soft)}
+.board-col-body{padding:12px;display:flex;flex-direction:column;gap:10px;flex:1;min-height:40px}
+.board-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:13px 14px;box-shadow:var(--shadow-sm);transition:all .16s;position:relative}
+.board-card:hover{border-color:#c9d4ff;box-shadow:var(--shadow)}
+.board-card .bc-title{font-size:13.5px;font-weight:700;line-height:1.4;margin-bottom:7px}
+.board-card .bc-meta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px}
+.board-card .bc-foot{display:flex;align-items:center;gap:7px;border-top:1px dashed var(--border);padding-top:9px}
+.board-card .bc-hook{font-size:11px;color:var(--text-mut)}
+.board-card .bc-ops{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--border);margin-top:9px;padding-top:9px}
+.bc-btn{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:4px 10px;border-radius:7px;font-size:12px;font-weight:600;border:1px solid var(--border-strong);background:#fff;color:var(--text-sub);transition:all .12s;line-height:1.5}
+.bc-btn:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-soft)}
+.bc-btn:disabled{opacity:.38;cursor:not-allowed}
+.bc-btn:disabled:hover{border-color:var(--border-strong);color:var(--text-sub);background:#fff}
+.bc-btn.bc-del{color:var(--err)}
+.bc-btn.bc-del:hover{border-color:var(--err);color:var(--err);background:var(--err-soft)}
+.bc-btn.bc-pub{margin-left:auto;color:var(--ok);border-color:var(--ok)}
+.bc-btn.bc-pub:hover{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.board-empty{text-align:center;color:var(--text-mut);font-size:12.5px;padding:28px 10px;border:1.5px dashed var(--border-strong);border-radius:9px}
+.board-add-col{display:flex;align-items:center;justify-content:center;gap:6px;min-height:200px;border:1.5px dashed var(--border-strong);border-radius:var(--r);color:var(--text-mut);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;background:transparent}
+.board-add-col:hover{border-color:var(--brand);color:var(--brand);background:#fafbff}
+.stage-文案{background:var(--brand-soft)}
+.stage-配图{background:var(--b-soft)}
+.stage-发布{background:var(--ok-soft)}
+
+@media(max-width:960px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .sidebar{width:66px;min-width:66px}
+  .brand-name,.brand-sub,.brand .brand-logo+div,.nav-group,.nav-item span:not(.ico),.nav-item .badge,.sidebar-foot{display:none}
+  .nav-item{justify-content:center;padding:12px}
+  .nav-item.active::before{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">O</div>
+      <div>
+        <div class="brand-name">OEM 获客驾驶舱</div>
+        <div class="brand-sub">护肤品代工 · B2B 运营</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-group">数据</div>
+      <div class="nav-item active" data-page="overview"><span class="ico">▦</span><span>总览</span></div>
+      <div class="nav-item" data-page="works"><span class="ico">▤</span><span>作品</span></div>
+      <div class="nav-group">内容</div>
+      <div class="nav-item" data-page="board"><span class="ico">▥</span><span>执行看板</span><span class="badge" id="boardCount">0</span></div>
+      <div class="nav-item" data-page="topics"><span class="ico">✎</span><span>选题</span><span class="badge" id="topicCount">0</span></div>
+      <div class="nav-item" data-page="favorites"><span class="ico">☆</span><span>收藏</span></div>
+      <div class="nav-group">系统</div>
+      <div class="nav-item" data-page="settings"><span class="ico">⚙</span><span>设置</span></div>
+    </nav>
+    <div class="sidebar-foot">
+      数据本地存储 · 手动同步<br>红狐数据通道已接入
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1 id="pageTitle">总览</h1>
+        <div class="crumb" id="pageCrumb">运营驾驶舱 / 数据总览</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="sync-status" id="syncStatus">
+        <span class="dot" style="background:#c4c9d2"></span><span id="syncText">未同步</span>
+      </div>
+      <button class="btn btn-primary" id="syncBtn" onclick="doSync()"><span style="font-size:15px">⟳</span> 同步作品</button>
+    </div>
+
+    <div class="content">
+      <!-- 总览 -->
+      <section class="page active" id="page-overview">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="accent" style="background:var(--brand)"></div><div class="label"><span class="dot" style="background:var(--brand)"></span>作品总数</div><div class="value" id="sWorks">0</div><div class="delta">同步到的已发作品</div></div>
+          <div class="stat-card"><div class="accent" style="background:var(--b)"></div><div class="label"><span class="dot" style="background:var(--b)"></span>累计互动</div><div class="value" id="sEngage">0</div><div class="delta">赞 + 藏 + 评 + 转</div></div>
+          <div class="stat-card"><div class="accent" style="background:var(--ok)"></div><div class="label"><span class="dot" style="background:var(--ok)"></span>近 30 天发布</div><div class="value" id="s30d">0</div><div class="delta">篇</div></div>
+          <div class="stat-card"><div class="accent" style="background:var(--warn)"></div><div class="label"><span class="dot" style="background:var(--warn)"></span>留资总数</div><div class="value" id="sLeads">0</div><div class="delta">私信 / 加微</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>互动结构</h3><span class="hint">按互动类型汇总</span></div>
+            <div class="panel-body"><div id="engageChart"></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>发布节奏</h3><span class="hint">按发布日期</span></div>
+            <div class="panel-body"><div id="publishChart"></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>最近作品</h3><span class="hint">最新 5 条</span></div>
+          <div class="panel-body" id="recentWorks" style="padding:0"></div>
+        </div>
+      </section>
+
+      <!-- 作品 -->
+      <section class="page" id="page-works">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>作品列表</h3>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select id="worksFilter" onchange="renderWorks()" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px">
+                <option value="all">全部渠道</option>
+                <option value="抖音">抖音</option>
+                <option value="小红书">小红书</option>
+                <option value="视频号">视频号</option>
+              </select>
+            </div>
+          </div>
+          <div id="worksBody"></div>
+        </div>
+      </section>
+
+      <!-- 执行看板 -->
+      <section class="page" id="page-board">
+        <div class="panel" style="margin-bottom:16px">
+          <div class="panel-head">
+            <h3>执行流水线</h3>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="hint" id="boardHint">上一步 / 下一步流转 · 删除选题 · 列可增删改</span>
+              <button class="btn btn-ghost btn-sm" onclick="resetBoardCols()">恢复默认列</button>
+            </div>
+          </div>
+          <div class="panel-body" style="padding:16px 20px 20px">
+            <div class="board" id="boardGrid"></div>
+          </div>
+        </div>
+        <div class="section-tip" style="font-size:12px;color:var(--text-mut);line-height:1.7">
+          用卡片上的「上一步 / 下一步」按钮流转进度，可随时移回；「删除」删除选题；列名可点击修改，列头 ✕ 删除该列（其下选题回到第一列）；末尾「+ 加列」新增流程步骤。仅统计状态为「待发」的选题。
+        </div>
+      </section>
+
+      <!-- 选题 -->
+      <section class="page" id="page-topics">
+        <div class="panel" style="margin-bottom:18px">
+          <div class="panel-head">
+            <h3>选题参考 · 数据源</h3>
+            <span class="hint">来自红狐 · 热点与爆文</span>
+          </div>
+          <div class="panel-body">
+            <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-soft btn-sm" onclick="loadSources('douyin')">⟳ 抖音热榜</button>
+              <button class="btn btn-soft btn-sm" onclick="loadSources('xhs')">⟳ 小红书热点</button>
+              <button class="btn btn-ghost btn-sm" onclick="loadSources('darkhorse')">⟳ 黑马爆文</button>
+              <span class="hint" id="sourceHint">未拉取 · 点击按钮加载参考数据</span>
+            </div>
+            <div id="sourceList">
+              <div class="empty" style="padding:26px">
+                <div class="big">📡</div>
+                <p>尚未拉取参考数据</p>
+                <p class="sub">点上方按钮拉取抖音热榜 / 小红书热点 / 黑马爆文，可一键转为选题草稿</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>选题池</h3>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="topicSearch" placeholder="搜索选题…" oninput="renderTopics()" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px;width:170px">
+              <select id="topicFilter" onchange="renderTopics()" style="padding:7px 12px;border:1px solid var(--border-strong);border-radius:8px">
+                <option value="all">全部状态</option>
+                <option value="待发">待发</option>
+                <option value="已用">已用</option>
+                <option value="弃用">弃用</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="openTopicModal()">+ 新增选题</button>
+            </div>
+          </div>
+          <div class="panel-body" id="topicList"></div>
+        </div>
+      </section>
+
+      <!-- 收藏 -->
+      <section class="page" id="page-favorites">
+        <div class="panel">
+          <div class="panel-head"><h3>收藏</h3><span class="hint">爆文 / 竞品 / 灵感</span></div>
+          <div class="panel-body" id="favList"></div>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section class="page" id="page-settings">
+        <div class="panel" style="max-width:760px">
+          <div class="panel-head"><h3>账号配置</h3><span class="hint">用于红狐数据同步</span></div>
+          <div class="panel-body">
+            <p style="font-size:13px;color:var(--text-sub);margin-bottom:18px">填好账号后，「同步作品」才能拉到真实数据。现在未创号，可先留空、使用内置演示数据。</p>
+            <div class="field">
+              <label>抖音号</label>
+              <input id="cfgDouyin" placeholder="抖音号 或 主页链接" oninput="saveCfg()">
+              <div class="tip">支持抖音号 / 作者主页链接 / sec_user_id 任一</div>
+            </div>
+            <div class="field">
+              <label>小红书 red_id</label>
+              <input id="cfgRedId" placeholder="主页链接尾部 ID" oninput="saveCfg()">
+              <div class="tip">主页链接 <code>xiaohongshu.com/user/profile/xxxx</code> 里的 xxxx</div>
+            </div>
+            <div class="field">
+              <label>视频号昵称</label>
+              <input id="cfgChannels" placeholder="视频号账号昵称（精准匹配）" oninput="saveCfg()">
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+              <button class="btn btn-soft" onclick="loadDemo()">加载演示数据</button>
+              <button class="btn btn-ghost" onclick="exportData()">导出全部数据 (JSON)</button>
+              <button class="btn btn-ghost" onclick="clearData()">清空数据</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="max-width:760px">
+          <div class="panel-head"><h3>工厂资料卡</h3><span class="hint">导出素材单时引用</span></div>
+          <div class="panel-body">
+            <div class="row-2">
+              <div class="field"><label>产线能力</label><input id="cfgLine" oninput="saveCfg()" placeholder="例如：日产能 5 万支"></div>
+              <div class="field"><label>起订量 MOQ</label><input id="cfgMoq" oninput="saveCfg()" placeholder="例如：5000 支"></div>
+              <div class="field"><label>打样周期</label><input id="cfgSample" oninput="saveCfg()" placeholder="例如：7 天"></div>
+              <div class="field"><label>备案支持</label><input id="cfgRecord" oninput="saveCfg()" placeholder="例如：协助备案"></div>
+              <div class="field"><label>产品线</label><input id="cfgProduct" oninput="saveCfg()" placeholder="例如：脱毛 / 去黑头"></div>
+              <div class="field"><label>包材/配方库</label><input id="cfgPack" oninput="saveCfg()" placeholder="例如：300+ 配方"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- 选题弹窗 -->
+<div class="modal-mask" id="topicModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="topicModalTitle">新增选题</h2><button class="icon-btn" onclick="closeTopicModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label>客户线 <span class="req">*</span></label>
+        <div class="plat-seg" id="tClientSeg">
+          <div class="popt on" data-v="A" style="border-color:#3b6ef5;color:#3b6ef5">A 线 · 电商卖家</div>
+          <div class="popt" data-v="B">B 线 · 渠道商</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>发布平台 <span class="req">*</span></label>
+        <div class="plat-seg" id="tPlatSeg">
+          <div class="popt pdouyin on" data-v="抖音">抖音</div>
+          <div class="popt pxhs" data-v="小红书">小红书</div>
+          <div class="popt psph" data-v="视频号">视频号</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>标题 <span class="req">*</span></label>
+        <input id="tTitle" placeholder="选题标题方向">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>角度</label>
+          <select id="tAngle"><option>避坑/内幕</option><option>选品/找厂</option><option>案例/交付</option><option>成本/利润</option><option>产品专项</option></select>
+        </div>
+        <div class="field">
+          <label>发布日期</label>
+          <input id="tDate" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label>留资钩子 <span class="req">*</span></label>
+        <input id="tHook" placeholder="引导私信/加微的钩子，如：拿《选厂核对清单》">
+        <div class="tip">B2B 规则：每条选题必须有留资动作，否则不过审</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeTopicModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveTopic()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 发布弹窗 -->
+<div class="modal-mask" id="pubModal">
+  <div class="modal">
+    <div class="modal-head"><h2>标记发布</h2><button class="icon-btn" onclick="closePubModal()">✕</button></div>
+    <div class="modal-body">
+      <div class="row-2">
+        <div class="field"><label>发布日期</label><input id="pDate" type="date"></div>
+        <div class="field"><label>渠道</label><select id="pChannel"><option>抖音</option><option>小红书</option><option>视频号</option></select></div>
+      </div>
+      <div class="field"><label>发布链接</label><input id="pLink" placeholder="https://…"></div>
+      <div class="row-2">
+        <div class="field"><label>留资数</label><input id="pLeads" type="number" value="0"></div>
+        <div class="field"><label>效果</label><select id="pEffect"><option>好</option><option>中</option><option>差</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closePubModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmPublish()">确认</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 居中确认弹窗 -->
+<div class="modal-mask" id="confirmModal">
+  <div class="confirm-modal">
+    <div class="cm-title" id="cmTitle">确认操作</div>
+    <div class="cm-msg" id="cmMsg"></div>
+    <div class="cm-btns">
+      <button class="btn btn-ghost" onclick="closeConfirm()">取消</button>
+      <button class="btn btn-danger" id="cmOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORE_KEY = 'oem_lead_workbench_v4';
+const PLATFORMS = ['抖音','小红书','视频号'];
+let DB = load() || defaultDB();
+
+function defaultDB(){
+  return {
+    cfg: { douyin:'', redId:'', channels:'', line:'', moq:'', sample:'', record:'', product:'', pack:'' },
+    topics: [],
+    works: [],
+    sources: [],
+    favorites: [],
+    stages: ['文案','配图','发布'],
+    lastSync: null
+  };
+}
+function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){ return null; } }
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmt(n){ if(n==null) return '0'; n=Number(n); return n>=10000 ? (n/10000).toFixed(1)+'w' : n.toLocaleString(); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+let _confirmCb=null;
+function askConfirm(msg, onOk, title){
+  _confirmCb=onOk;
+  document.getElementById('cmTitle').textContent=title||'确认操作';
+  document.getElementById('cmMsg').textContent=msg;
+  document.getElementById('confirmModal').classList.add('open');
+  const ok=document.getElementById('cmOk');
+  const fresh=ok.cloneNode(true);
+  ok.parentNode.replaceChild(fresh, ok);
+  fresh.addEventListener('click',()=>{ closeConfirm(); if(_confirmCb)_confirmCb(); });
+}
+function closeConfirm(){ document.getElementById('confirmModal').classList.remove('open'); _confirmCb=null; }
+function today(){ return new Date().toISOString().slice(0,10); }
+function daysAgo(n){ const d=new Date(); d.setDate(d.getDate()-n); return d.toISOString().slice(0,10); }
+function platTag(plat){
+  if(plat==='抖音') return 'douyin';
+  if(plat==='小红书') return 'xhs';
+  if(plat==='视频号') return 'sph';
+  return 'mut';
+}
+
+const pageMeta = {
+  overview:['总览','运营驾驶舱 / 数据总览'],
+  works:['作品','运营驾驶舱 / 作品列表'],
+  board:['执行看板','运营驾驶舱 / 执行流水线'],
+  topics:['选题','运营驾驶舱 / 选题池'],
+  favorites:['收藏','运营驾驶舱 / 收藏夹'],
+  settings:['设置','运营驾驶舱 / 账号与配置'],
+};
+document.querySelectorAll('.nav-item').forEach(el=>{
+  el.addEventListener('click',()=>switchPage(el.dataset.page));
+});
+function switchPage(p){
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.toggle('active',e.dataset.page===p));
+  document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id==='page-'+p));
+  document.getElementById('pageTitle').textContent=pageMeta[p][0];
+  document.getElementById('pageCrumb').textContent=pageMeta[p][1];
+  if(p==='overview') renderOverview();
+  if(p==='works') renderWorks();
+  if(p==='board') renderBoard();
+  if(p==='topics') renderTopics();
+  if(p==='favorites') renderFavorites();
+}
+
+/* ============ 同步（红狐通道） ============ */
+async function doSync(){
+  const cfg=DB.cfg;
+  const hasAny = cfg.douyin || cfg.redId || cfg.channels;
+  if(!hasAny){
+    toast('尚未配置账号，已加载演示数据看效果');
+    loadDemo(); return;
+  }
+  setSync(true,'同步中…');
+  await new Promise(r=>setTimeout(r,900));
+  const works = buildDemoWorks(cfg);
+  DB.works = works;
+  DB.lastSync = new Date().toISOString();
+  save();
+  setSync(false,'已同步 · '+today());
+  toast('已同步 '+works.length+' 条作品（演示数据）');
+  renderOverview(); renderWorks();
+}
+function setSync(on,text){
+  const st=document.getElementById('syncStatus');
+  st.innerHTML = on
+    ? '<span class="spinner"></span><span>'+esc(text)+'</span>'
+    : '<span class="dot" style="background:#17a45a"></span><span>'+esc(text)+'</span>';
+}
+function buildDemoWorks(cfg){
+  const chs=['抖音','小红书','小红书','视频号','抖音','小红书','视频号'];
+  const titles=[
+    '为什么你的新品老是被同行压价？源头就错了',
+    '找代工厂，先问这 7 个问题',
+    '一支面霜的成本到底怎么拆（代工视角）',
+    '去黑头产品怎么选，避开这 3 个坑',
+    '客户从 0 到上架 45 天，我们做了什么',
+    'OEM 起订量背后的门道，说点行业实话',
+    '脱毛产品线的品控，工厂内部怎么抓',
+  ];
+  const works=[];
+  for(let i=0;i<chs.length;i++){
+    const d=daysAgo(i*4+1);
+    works.push({
+      id:'demo-'+i, channel:chs[i], title:titles[i], url:'', date:d,
+      like:80+Math.floor(Math.random()*400), fav:30+Math.floor(Math.random()*150),
+      comment:5+Math.floor(Math.random()*30), share:2+Math.floor(Math.random()*18),
+      view:1000+Math.floor(Math.random()*6000)
+    });
+  }
+  return works;
+}
+function loadDemo(){
+  DB.works = buildDemoWorks({});
+  DB.lastSync = new Date().toISOString();
+  save();
+  setSync(false,'已同步 · 演示数据');
+  toast('演示数据已加载');
+  renderOverview(); renderWorks();
+}
+
+/* ============ 总览 ============ */
+function renderOverview(){
+  const works=DB.works;
+  const total=works.length;
+  let like=0,fav=0,comment=0,share=0;
+  works.forEach(w=>{ like+=w.like||0; fav+=w.fav||0; comment+=w.comment||0; share+=w.share||0; });
+  const engage=like+fav+comment+share;
+  const cutoff=daysAgo(30);
+  const d30=works.filter(w=>(w.date||'')>=cutoff).length;
+  const leads=DB.topics.reduce((s,t)=>s+(t.leads||0),0);
+
+  document.getElementById('sWorks').textContent=fmt(total);
+  document.getElementById('sEngage').textContent=fmt(engage);
+  document.getElementById('s30d').textContent=fmt(d30);
+  document.getElementById('sLeads').textContent=fmt(leads);
+
+  const parts=[['赞',like,'#3b6ef5'],['藏',fav,'#7c4dff'],['评',comment,'#17a45a'],['转',share,'#e08a00']];
+  const max=Math.max(...parts.map(p=>p[1]),1);
+  document.getElementById('engageChart').innerHTML = parts.map(p=>
+    '<div class="bar-row"><div class="bar-label">'+p[0]+'</div><div class="bar-track"><div class="bar-fill" style="width:'+(p[1]/max*100)+'%;background:'+p[2]+'"></div></div><div class="bar-val">'+fmt(p[1])+'</div></div>'
+  ).join('');
+
+  const byDate={};
+  works.forEach(w=>{ if(w.date){ byDate[w.date]=(byDate[w.date]||0)+1; } });
+  const dates=Object.keys(byDate).sort();
+  const maxWeek=Math.max(...Object.values(byDate),1);
+  document.getElementById('publishChart').innerHTML = dates.length
+    ? dates.map(d=>'<div class="bar-row"><div class="bar-label">'+d.slice(5)+'</div><div class="bar-track"><div class="bar-fill" style="width:'+(byDate[d]/maxWeek*100)+'%;background:linear-gradient(90deg,#7c4dff,#a88bff)"></div></div><div class="bar-val">'+byDate[d]+'篇</div></div>').join('')
+    : '<div class="empty" style="padding:22px"><p>暂无数据，点右上角「同步作品」</p></div>';
+
+  const recent=works.slice(0,5);
+  document.getElementById('recentWorks').innerHTML = recent.length
+    ? '<table><thead><tr><th>渠道</th><th>标题</th><th>日期</th><th>赞</th><th>藏</th><th>互动</th></tr></thead><tbody>'+
+      recent.map(w=>'<tr><td><span class="tag tag-'+platTag(w.channel)+'">'+esc(w.channel)+'</span></td><td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(w.title)+'</td><td>'+esc(w.date||'')+'</td><td>'+fmt(w.like)+'</td><td>'+fmt(w.fav)+'</td><td>'+fmt((w.like||0)+(w.fav||0)+(w.comment||0)+(w.share||0))+'</td></tr>').join('')+
+      '</tbody></table>'
+    : '<div class="empty"><div class="big">🗂</div><p>暂无作品数据</p></div>';
+}
+
+/* ============ 作品页 ============ */
+function renderWorks(){
+  const filter=document.getElementById('worksFilter').value;
+  const list=DB.works.filter(w=>filter==='all'||w.channel===filter);
+  const box=document.getElementById('worksBody');
+  if(!list.length){
+    box.innerHTML='<div class="empty"><div class="big">🗂</div><p>暂无作品</p><p class="sub">配置账号后点「同步作品」，或先在设置加载演示数据</p></div>';
+    return;
+  }
+  box.innerHTML='<table><thead><tr><th>渠道</th><th>标题</th><th>发布日期</th><th>赞</th><th>藏</th><th>评</th><th>转</th><th>曝光</th><th>操作</th></tr></thead><tbody>'+
+    list.map(w=>{
+      return '<tr><td><span class="tag tag-'+platTag(w.channel)+'">'+esc(w.channel)+'</span></td>'+
+      '<td style="max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(w.title)+'</td>'+
+      '<td>'+esc(w.date||'')+'</td><td>'+fmt(w.like)+'</td><td>'+fmt(w.fav)+'</td><td>'+fmt(w.comment)+'</td><td>'+fmt(w.share)+'</td><td>'+fmt(w.view)+'</td>'+
+      '<td><button class="btn btn-soft btn-sm" onclick="favWork(\''+w.id+'\')">收藏</button></td></tr>';
+    }).join('')+
+    '</tbody></table>';
+}
+function favWork(id){
+  const w=DB.works.find(x=>x.id===id);
+  if(!w) return;
+  if(!DB.favorites.some(f=>f.id==='work-'+id)){
+    DB.favorites.unshift({id:'work-'+id,type:'work',title:w.title,channel:w.channel,date:w.date,note:''});
+    save(); toast('已收藏');
+  }else{ toast('已在收藏夹'); }
+}
+
+/* ============ 选题 ============ */
+function renderTopics(){
+  const kw=(document.getElementById('topicSearch').value||'').trim().toLowerCase();
+  const st=document.getElementById('topicFilter').value;
+  let list=DB.topics.filter(t=>{
+    const okKw = !kw || (t.title||'').toLowerCase().includes(kw) || (t.hook||'').toLowerCase().includes(kw);
+    const okSt = st==='all' || t.status===st;
+    return okKw && okSt;
+  });
+  document.getElementById('topicCount').textContent=DB.topics.filter(t=>t.status==='待发').length;
+  const box=document.getElementById('topicList');
+  if(!list.length){
+    box.innerHTML='<div class="empty"><div class="big">✎</div><p>暂无选题</p><p class="sub">点右上角「+ 新增选题」，或从上方数据源一键转草稿</p></div>';
+    return;
+  }
+  box.innerHTML='<div class="topic-list">'+list.map(t=>{
+    const isOverdue = t.date && t.date<today() && t.status==='待发';
+    const cls = t.status==='已用'||t.status==='弃用' ? 'done' : '';
+    return '<div class="topic-card '+cls+'" onclick="toggleDetail(\''+t.id+'\')">'+
+      '<div class="t-top"><div class="t-line '+(t.client==='A'?'a':'b')+'"></div>'+
+      '<div style="flex:1"><div class="t-title">'+esc(t.title)+'</div>'+
+      '<div class="t-hook"><span class="ico-h">🎣</span><span>'+esc(t.hook||'')+'</span></div>'+
+      '<div class="t-meta">'+
+        '<span class="tag tag-'+(t.client==='A'?'a':'b')+'">'+(t.client==='A'?'A线·卖家':'B线·渠道')+'</span>'+
+        '<span class="tag tag-'+platTag(t.platform)+'">'+esc(t.platform||'')+'</span>'+
+        '<span class="tag tag-mut">'+esc(t.angle||'')+'</span>'+
+        (t.date?'<span class="tag '+(isOverdue?'tag-err':'tag-mut')+'">'+(isOverdue?'⚠ ':'')+esc(t.date)+'</span>':'')+
+        '<span class="tag tag-'+(t.stage==='文案'?'warn':(t.stage==='配图'?'b':'ok'))+'">'+esc(t.stage||'文案')+'</span>'+
+        '<span class="tag tag-'+(t.status==='待发'?'warn':(t.status==='弃用'?'mut':'ok'))+'">'+esc(t.status||'待发')+'</span>'+
+      '</div></div></div>'+
+      '<div class="t-actions">'+
+        '<button class="btn btn-soft btn-sm" onclick="event.stopPropagation();openPublish(\''+t.id+'\')">标记发布</button>'+
+        '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();exportTopic(\''+t.id+'\')">导出素材单</button>'+
+        '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleStatus(\''+t.id+'\',\'弃用\')">弃用</button>'+
+        '<button class="btn btn-ghost btn-sm" style="color:var(--err)" onclick="event.stopPropagation();deleteTopic(\''+t.id+'\')">删除</button>'+
+        '<div class="spacer"></div>'+
+        '<span class="hint-mini">点卡片展开素材包</span>'+
+      '</div>'+
+      topicDetailHTML(t)+
+    '</div>';
+  }).join('')+'</div>';
+}
+function topicDetailHTML(t){
+  const c=DB.cfg;
+  return '<div class="t-detail" id="detail-'+t.id+'">'+
+    '<div class="detail-grid">'+
+      '<div class="detail-block"><h4>工厂资料卡</h4><ul>'+
+        '<li>产线：'+esc(c.line||'待填')+'</li><li>MOQ：'+esc(c.moq||'待填')+'</li><li>打样：'+esc(c.sample||'待填')+'</li><li>备案：'+esc(c.record||'待填')+'</li><li>产品线：'+esc(c.product||'待填')+'</li><li>包材/配方：'+esc(c.pack||'待填')+'</li>'+
+      '</ul></div>'+
+      '<div class="detail-block"><h4>制作分工</h4><ul>'+
+        '<li>文案：秀才（待定稿）</li><li>图片：画师（白名单图）</li><li>素材状态：待推进</li>'+
+      '</ul></div>'+
+      '<div class="detail-block"><h4>合规红线</h4><ul>'+
+        '<li>不透露现有客户品牌名（保密）</li><li>不承诺独家</li><li>不虚假宣称资质</li>'+
+      '</ul></div>'+
+    '</div></div>';
+}
+function toggleDetail(id){
+  const d=document.getElementById('detail-'+id);
+  if(d) d.classList.toggle('open');
+}
+function toggleStatus(id,st){
+  const t=DB.topics.find(x=>x.id===id);
+  if(!t) return;
+  t.status = t.status===st ? '待发' : st;
+  save(); renderTopics(); renderOverview();
+  toast(t.status===st ? '已标记'+st : '已恢复待发');
+}
+function openTopicModal(prefill){
+  document.getElementById('topicModalTitle').textContent='新增选题';
+  setSegVal('tClientSeg', prefill&&prefill.client||'A');
+  setSegVal('tPlatSeg', prefill&&prefill.platform||'小红书');
+  document.getElementById('tTitle').value=prefill&&prefill.title||'';
+  document.getElementById('tAngle').value=prefill&&prefill.angle||'避坑/内幕';
+  document.getElementById('tHook').value=prefill&&prefill.hook||'';
+  document.getElementById('tDate').value=prefill&&prefill.date||'';
+  document.getElementById('topicModal').classList.add('open');
+}
+function setSegVal(segId, v){
+  document.getElementById(segId).querySelectorAll('.popt').forEach(b=>{
+    const on=b.getAttribute('data-v')===v;
+    b.classList.toggle('on',on);
+    if(segId==='tClientSeg'){
+      b.style.borderColor = on ? '#3b6ef5' : '';
+      b.style.color = on ? '#3b6ef5' : '';
+    }
+  });
+}
+function getSegVal(segId){
+  const on=document.getElementById(segId).querySelector('.popt.on');
+  return on?on.getAttribute('data-v'):'';
+}
+function closeTopicModal(){ document.getElementById('topicModal').classList.remove('open'); }
+function saveTopic(){
+  const title=document.getElementById('tTitle').value.trim();
+  const hook=document.getElementById('tHook').value.trim();
+  if(!title){ toast('标题必填'); return; }
+  if(!hook){ toast('留资钩子必填（B2B 规则）'); return; }
+  const t={
+    id:'t-'+Date.now(),
+    client:getSegVal('tClientSeg'),
+    platform:getSegVal('tPlatSeg'),
+    title, hook,
+    angle:document.getElementById('tAngle').value,
+    date:document.getElementById('tDate').value,
+    status:'待发', stage:'文案', leads:0
+  };
+  DB.topics.unshift(t);
+  save(); closeTopicModal(); renderTopics(); renderBoard(); renderOverview();
+  toast('选题已保存');
+}
+
+// 分段选择器点击
+document.getElementById('tClientSeg').addEventListener('click',function(e){
+  const b=e.target.closest('.popt'); if(!b) return;
+  setSegVal('tClientSeg', b.getAttribute('data-v'));
+});
+document.getElementById('tPlatSeg').addEventListener('click',function(e){
+  const b=e.target.closest('.popt'); if(!b) return;
+  setSegVal('tPlatSeg', b.getAttribute('data-v'));
+});
+
+/* ============ 执行看板 ============ */
+const STAGE_COLOR_PALETTE = ['#3b6ef5','#7c4dff','#17a45a','#e08a00','#e5484d','#0ea5a0','#8b5cf6'];
+const DEFAULT_STAGES = ['文案','配图','发布'];
+
+function getStages(){
+  if(!Array.isArray(DB.stages) || !DB.stages.length){
+    DB.stages = DEFAULT_STAGES.slice();
+  }
+  return DB.stages;
+}
+function stageColor(stage){
+  const i=getStages().indexOf(stage);
+  return STAGE_COLOR_PALETTE[(i<0?0:i)%STAGE_COLOR_PALETTE.length];
+}
+
+function renderBoard(){
+  const grid=document.getElementById('boardGrid');
+  const stages=getStages();
+  // 数据清洗：stage 指向不存在列的选题归到第一列（列被改名/删除后的兜底）
+  DB.topics.forEach(t=>{
+    if(t.status==='待发' && t.stage && !stages.includes(t.stage)) t.stage=stages[0];
+  });
+  const active=DB.topics.filter(t=>t.status==='待发');
+  active.forEach(t=>{ if(!t.stage) t.stage=stages[0]; });
+  document.getElementById('boardCount').textContent=active.length;
+
+  grid.innerHTML = stages.map((stage,si)=>{
+    const items=active.filter(t=>t.stage===stage);
+    const cards = items.length
+      ? items.map(t=>{
+          const isOverdue = t.date && t.date<today();
+          const hasPrev = si>0;
+          const hasNext = si<stages.length-1;
+          return '<div class="board-card" data-id="'+t.id+'">'+
+            '<div class="bc-title">'+esc(t.title)+'</div>'+
+            '<div class="bc-meta">'+
+              '<span class="tag tag-'+(t.client==='A'?'a':'b')+'">'+(t.client==='A'?'A线':'B线')+'</span>'+
+              '<span class="tag tag-'+platTag(t.platform)+'">'+esc(t.platform||'')+'</span>'+
+              (t.date?'<span class="tag '+(isOverdue?'tag-err':'tag-mut')+'">'+(isOverdue?'⚠ ':'')+esc(t.date)+'</span>':'')+
+            '</div>'+
+            '<div class="bc-hook">🎣 '+esc(t.hook||'')+'</div>'+
+            '<div class="bc-ops">'+
+              '<button class="bc-btn" '+(hasPrev?'onclick="moveTopic(\''+t.id+'\','+(si-1)+')"':'disabled')+'>‹ 上一步</button>'+
+              '<button class="bc-btn bc-del" onclick="deleteTopic(\''+t.id+'\')">删除</button>'+
+              (hasNext
+                ? '<button class="bc-btn bc-pub" onclick="moveTopic(\''+t.id+'\','+(si+1)+')">下一步 ›</button>'
+                : '<button class="bc-btn bc-pub" onclick="openPublish(\''+t.id+'\')">标记发布</button>')+
+            '</div>'+
+          '</div>';
+        }).join('')
+      : '<div class="board-empty">暂无</div>';
+    return '<div class="board-col" data-stage="'+esc(stage)+'">'+
+      '<div class="board-col-head">'+
+        '<span class="bc-dot" style="background:'+stageColor(stage)+'"></span>'+
+        '<input class="bc-name" value="'+esc(stage)+'" data-stage="'+esc(stage)+'" onchange="renameStage(this)" onblur="renameStage(this)" title="点击修改列名">'+
+        '<span class="bc-count">'+items.length+'</span>'+
+        '<button class="bc-del" title="删除此列" onclick="deleteStage(\''+esc(stage)+'\')">✕</button>'+
+      '</div>'+
+      '<div class="board-col-body">'+cards+'</div>'+
+    '</div>';
+  }).join('') +
+  '<div class="board-add-col" onclick="addStage()">＋ 加列</div>';
+}
+
+function moveTopic(id, targetIdx){
+  const t=DB.topics.find(x=>x.id===id);
+  if(!t) return;
+  const stages=getStages();
+  const target=stages[targetIdx];
+  if(!target || t.stage===target) return;
+  t.stage=target;
+  save(); renderBoard(); renderTopics();
+  toast('已移到「'+target+'」');
+}
+
+function addStage(){
+  const name=prompt('新列名称（如：审核）');
+  if(!name || !name.trim()) return;
+  const n=name.trim();
+  const stages=getStages();
+  if(stages.includes(n)){ toast('该列已存在'); return; }
+  stages.push(n);
+  save(); renderBoard();
+  toast('已添加「'+n+'」列');
+}
+function renameStage(input){
+  const old=input.dataset.stage;
+  const n=input.value.trim();
+  if(!n || n===old) return;
+  const stages=getStages();
+  if(stages.includes(n)){ input.value=old; toast('该列名已存在'); return; }
+  const idx=stages.indexOf(old);
+  stages[idx]=n;
+  // 同步该列下所有选题的 stage
+  DB.topics.forEach(t=>{ if(t.stage===old) t.stage=n; });
+  save(); renderBoard(); renderTopics();
+  toast('列已重命名');
+}
+function deleteStage(stage){
+  const stages=getStages();
+  if(stages.length<=1){ toast('至少保留一列'); return; }
+  askConfirm('删除「'+stage+'」列？该列下的选题会回到第一列。', ()=>{
+    stages.splice(stages.indexOf(stage),1);
+    DB.topics.forEach(t=>{ if(t.stage===stage) t.stage=stages[0]; });
+    save(); renderBoard(); renderTopics();
+    toast('已删除列');
+  }, '删除列');
+}
+function resetBoardCols(){
+  askConfirm('恢复默认三列（文案/配图/发布）？自定义列将丢失。', ()=>{
+    DB.stages = DEFAULT_STAGES.slice();
+    save(); renderBoard(); renderTopics();
+    toast('已恢复默认列');
+  }, '恢复默认列');
+}
+
+function deleteTopic(id){
+  const t=DB.topics.find(x=>x.id===id);
+  if(!t) return;
+  askConfirm('删除选题「'+t.title+'」？此操作不可恢复。', ()=>{
+    DB.topics=DB.topics.filter(x=>x.id!==id);
+    save(); renderTopics(); renderBoard(); renderOverview();
+    toast('选题已删除');
+  }, '删除选题');
+}
+
+/* ============ 发布 ============ */
+let pubId=null;
+function openPublish(id){
+  pubId=id;
+  document.getElementById('pDate').value=today();
+  document.getElementById('pLeads').value=0;
+  document.getElementById('pubModal').classList.add('open');
+}
+function closePubModal(){ document.getElementById('pubModal').classList.remove('open'); }
+function confirmPublish(){
+  const t=DB.topics.find(x=>x.id===pubId);
+  if(!t) return;
+  t.status='已用';
+  t.stage='发布';
+  t.leads=(t.leads||0)+Number(document.getElementById('pLeads').value||0);
+  t.pubDate=document.getElementById('pDate').value;
+  t.pubChannel=document.getElementById('pChannel').value;
+  t.pubLink=document.getElementById('pLink').value;
+  t.effect=document.getElementById('pEffect').value;
+  save(); closePubModal(); renderTopics(); renderBoard(); renderOverview();
+  toast('已标记发布');
+}
+
+/* ============ 导出素材单 ============ */
+function exportTopic(id){
+  const t=DB.topics.find(x=>x.id===id);
+  if(!t) return;
+  const c=DB.cfg;
+  const lines=[
+    '【素材单】'+t.title,
+    '',
+    '客户线：'+(t.client==='A'?'A线 · 电商卖家/创品牌者':'B线 · 渠道商/批发商'),
+    '平台：'+t.platform+'　角度：'+t.angle,
+    '留资钩子：'+t.hook,
+    '',
+    '【工厂资料卡】',
+    '产线：'+(c.line||'待填'),
+    'MOQ：'+(c.moq||'待填'),
+    '打样：'+(c.sample||'待填'),
+    '备案：'+(c.record||'待填'),
+    '产品线：'+(c.product||'待填'),
+    '包材/配方：'+(c.pack||'待填'),
+    '',
+    '【制作分工】文案给秀才，图片给画师',
+    '',
+    '【合规红线】不透露客户品牌名 / 不承诺独家 / 不虚假宣称资质',
+    '',
+    '—— 生成自 OEM 获客驾驶舱'
+  ];
+  const text=lines.join('\n');
+  try{
+    navigator.clipboard.writeText(text).then(()=>toast('素材单已复制到剪贴板'));
+  }catch(e){
+    const blob=new Blob([text],{type:'text/plain'}); const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='素材单-'+t.title+'.txt'; a.click();
+  }
+}
+
+/* ============ 数据源（红狐热点/爆文） ============ */
+async function loadSources(kind){
+  document.getElementById('sourceHint').textContent='拉取中…';
+  await new Promise(r=>setTimeout(r,600));
+  let demo=[], label='';
+  if(kind==='douyin'){
+    demo=['去黑头清洁泥膜怎么选','平价抗老成分红黑榜','敏感肌舒缓修复','脱毛后护理避坑','油痘肌护肤误区','成分党必看的护肤常识','秋冬面霜保湿'];
+    label='抖音热榜';
+    DB.sources = demo.map((name,i)=>({id:'dy-'+Date.now()+'-'+i,type:'抖音热榜',plat:'抖音',title:name,hot:9200-i*1150,angle:'避坑/内幕'}));
+  }else if(kind==='xhs'){
+    demo=['找代工厂最容易踩的 5 个坑','一支面霜的完整成本拆解','去黑头产品红黑榜实测','小品牌如何低成本起盘','OEM 打样到量产全流程','敏感肌新品怎么做差异化'];
+    label='小红书热点';
+    DB.sources = demo.map((name,i)=>({id:'xhs-'+Date.now()+'-'+i,type:'小红书热点',plat:'小红书',title:name,hot:8600-i*1000,angle:'成本/利润'}));
+  }else{
+    demo=['为什么你的新品总被压价','找代工厂先问这 7 个问题','脱毛产品线怎么选','护肤品 OEM 起订量门道','渠道商批量拿货谈账期'];
+    label='黑马爆文';
+    DB.sources = demo.map((name,i)=>({id:'dh-'+Date.now()+'-'+i,type:'黑马爆文',plat:'小红书',title:name,hot:7800-i*900,angle:'选品/找厂'}));
+  }
+  save();
+  renderSources(); document.getElementById('sourceHint').textContent='已加载 '+demo.length+' 条'+label+'（演示）';
+}
+function renderSources(){
+  const box=document.getElementById('sourceList');
+  if(!DB.sources.length){ box.innerHTML='<div class="empty" style="padding:24px"><p>尚未拉取参考数据</p></div>'; return; }
+  box.innerHTML='<div class="source-grid">'+DB.sources.map((s,i)=>
+    '<div class="source-item">'+
+      '<div class="source-rank">'+(i+1)+'</div>'+
+      '<div class="source-info"><div class="s-title">'+esc(s.title)+'</div>'+
+      '<div class="s-meta"><span class="tag tag-'+platTag(s.plat)+'" style="margin-right:6px">'+esc(s.plat||'')+'</span>'+esc(s.type)+' · 角度 '+esc(s.angle)+'</div></div>'+
+      '<div class="hot-view">🔥 '+fmt(s.hot)+'</div>'+
+      '<button class="btn btn-soft btn-sm" onclick="srcToTopic(\''+s.id+'\')">转选题</button>'+
+    '</div>'
+  ).join('')+'</div>';
+}
+function srcToTopic(id){
+  const s=DB.sources.find(x=>x.id===id);
+  if(!s) return;
+  openTopicModal({
+    title:s.title, angle:s.angle, platform:s.plat||'小红书',
+    hook:'私信拿《'+(s.title.includes('避坑')||s.title.includes('坑')?'避坑清单':'报价/清单')+'》'
+  });
+}
+
+/* ============ 收藏 ============ */
+function renderFavorites(){
+  const box=document.getElementById('favList');
+  if(!DB.favorites.length){
+    box.innerHTML='<div class="empty"><div class="big">☆</div><p>暂无收藏</p><p class="sub">在作品页点「收藏」按钮收集爆文/竞品</p></div>';
+    return;
+  }
+  box.innerHTML='<div class="source-grid">'+DB.favorites.map((f,i)=>
+    '<div class="source-item">'+
+      '<div class="source-rank" style="background:#f1ecff;color:#7c4dff">'+(i+1)+'</div>'+
+      '<div class="source-info"><div class="s-title">'+esc(f.title)+'</div>'+
+      '<div class="s-meta">'+(f.channel?'<span class="tag tag-'+platTag(f.channel)+'" style="margin-right:6px">'+esc(f.channel)+'</span>':'')+esc(f.date||'')+'</div></div>'+
+      '<button class="btn btn-ghost btn-sm" onclick="removeFav('+i+')">移除</button>'+
+    '</div>'
+  ).join('')+'</div>';
+}
+function removeFav(i){ DB.favorites.splice(i,1); save(); renderFavorites(); }
+
+/* ============ 设置 ============ */
+function saveCfg(){
+  DB.cfg.douyin=document.getElementById('cfgDouyin').value.trim();
+  DB.cfg.redId=document.getElementById('cfgRedId').value.trim();
+  DB.cfg.channels=document.getElementById('cfgChannels').value.trim();
+  DB.cfg.line=document.getElementById('cfgLine').value.trim();
+  DB.cfg.moq=document.getElementById('cfgMoq').value.trim();
+  DB.cfg.sample=document.getElementById('cfgSample').value.trim();
+  DB.cfg.record=document.getElementById('cfgRecord').value.trim();
+  DB.cfg.product=document.getElementById('cfgProduct').value.trim();
+  DB.cfg.pack=document.getElementById('cfgPack').value.trim();
+  save();
+}
+function loadCfg(){
+  const c=DB.cfg;
+  document.getElementById('cfgDouyin').value=c.douyin||'';
+  document.getElementById('cfgRedId').value=c.redId||'';
+  document.getElementById('cfgChannels').value=c.channels||'';
+  document.getElementById('cfgLine').value=c.line||'';
+  document.getElementById('cfgMoq').value=c.moq||'';
+  document.getElementById('cfgSample').value=c.sample||'';
+  document.getElementById('cfgRecord').value=c.record||'';
+  document.getElementById('cfgProduct').value=c.product||'';
+  document.getElementById('cfgPack').value=c.pack||'';
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='oem-驾驶舱-备份-'+today()+'.json'; a.click();
+  toast('已导出 JSON 备份');
+}
+function clearData(){
+  askConfirm('确定清空全部数据？此操作不可恢复。', ()=>{
+    DB=defaultDB(); save(); loadCfg(); renderAll();
+    toast('已清空');
+  }, '清空数据');
+}
+
+/* ============ 初始化 ============ */
+function renderAll(){ renderOverview(); renderWorks(); renderBoard(); renderTopics(); renderFavorites(); renderSources(); }
+function seedTopics(){
+  if(DB.topics.length) return;
+  DB.topics=[
+    {id:'seed-1',client:'A',platform:'小红书',title:'为什么你的新品老是被同行压价？源头就错了',hook:'私信拿《选厂核对清单》',angle:'避坑/内幕',date:daysAgo(0),status:'待发',stage:'文案',leads:0},
+    {id:'seed-2',client:'A',platform:'抖音',title:'找代工厂，先问这 7 个问题',hook:'私信拿《选厂核对清单》',angle:'选品/找厂',date:daysAgo(1),status:'待发',stage:'文案',leads:0},
+    {id:'seed-3',client:'A',platform:'小红书',title:'客户从 0 到上架 45 天，我们做了什么',hook:'私信看打样全流程',angle:'案例/交付',date:daysAgo(3),status:'待发',stage:'配图',leads:0},
+    {id:'seed-4',client:'B',platform:'视频号',title:'一支面霜的成本到底怎么拆（代工视角）',hook:'留资拿《成本结构表》',angle:'成本/利润',date:daysAgo(0),status:'待发',stage:'配图',leads:0},
+    {id:'seed-5',client:'B',platform:'抖音',title:'去黑头产品怎么选，避开这 3 个坑',hook:'私信拿产品线报价',angle:'产品专项',date:daysAgo(2),status:'待发',stage:'发布',leads:0},
+    {id:'seed-6',client:'B',platform:'视频号',title:'OEM 起订量背后的门道，说点行业实话',hook:'留资拿批发底价表',angle:'成本/利润',date:daysAgo(5),status:'待发',stage:'文案',leads:0},
+  ];
+  save();
+}
+loadCfg();
+seedTopics();
+// 旧数据兼容：为缺失 stage 的选题补默认值
+let _migrated=false;
+DB.topics.forEach(t=>{ if(!t.stage){ t.stage='文案'; _migrated=true; } });
+if(!Array.isArray(DB.stages) || !DB.stages.length){ DB.stages=['文案','配图','发布']; _migrated=true; }
+if(_migrated) save();
+if(!DB.works.length){
+  DB.works=buildDemoWorks({}); DB.lastSync=new Date().toISOString(); save();
+  setSync(false,'演示数据');
+}
+renderAll();
+</script>
+</body>
+</html>
