@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OEM 获客运营驾驶舱</title>
+<title>自媒体工作台（护肤品版本）</title>
 <style>
 :root{
   --bg:#f3f4f7; --card:#ffffff; --border:#e8eaef; --border-strong:#d8dbe2;
@@ -40,8 +40,8 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--text)}
 }
 .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 20px}
 .brand-logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#4f7cff,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex-shrink:0;box-shadow:0 4px 12px rgba(80,120,255,.3)}
-.brand-name{font-weight:700;font-size:15px;letter-spacing:.2px}
-.brand-sub{font-size:11px;color:var(--text-mut);margin-top:1px}
+.brand-name{font-weight:700;font-size:15px;letter-spacing:.2px;line-height:1.2}
+.brand-sub{font-size:11px;color:var(--text-mut);margin-top:2px;font-weight:500}
 .nav{display:flex;flex-direction:column;gap:3px;margin-top:2px}
 .nav-group{font-size:11px;color:var(--text-mut);padding:14px 12px 6px;font-weight:600;letter-spacing:.5px}
 .nav-item{
@@ -252,7 +252,7 @@ tbody tr:hover{background:#fafbfd}
     <div class="brand">
       <div class="brand-logo">O</div>
       <div>
-        <div class="brand-name">OEM 获客驾驶舱</div>
+        <div class="brand-name">自媒体工作台<div class="brand-sub">护肤品版本</div></div>
         <div class="brand-sub">护肤品代工 · B2B 运营</div>
       </div>
     </div>
@@ -276,7 +276,7 @@ tbody tr:hover{background:#fafbfd}
     <div class="topbar">
       <div>
         <h1 id="pageTitle">总览</h1>
-        <div class="crumb" id="pageCrumb">运营驾驶舱 / 数据总览</div>
+        <div class="crumb" id="pageCrumb">自媒体工作台（护肤品版本） / 数据总览</div>
       </div>
       <div class="spacer"></div>
       <div class="sync-status" id="syncStatus">
@@ -570,12 +570,12 @@ function platTag(plat){
 }
 
 const pageMeta = {
-  overview:['总览','运营驾驶舱 / 数据总览'],
-  works:['作品','运营驾驶舱 / 作品列表'],
-  board:['执行看板','运营驾驶舱 / 执行流水线'],
-  topics:['选题','运营驾驶舱 / 选题池'],
-  favorites:['收藏','运营驾驶舱 / 收藏夹'],
-  settings:['设置','运营驾驶舱 / 账号与配置'],
+  overview:['总览','自媒体工作台（护肤品版本） / 数据总览'],
+  works:['作品','自媒体工作台（护肤品版本） / 作品列表'],
+  board:['执行看板','自媒体工作台（护肤品版本） / 执行流水线'],
+  topics:['选题','自媒体工作台（护肤品版本） / 选题池'],
+  favorites:['收藏','自媒体工作台（护肤品版本） / 收藏夹'],
+  settings:['设置','自媒体工作台（护肤品版本） / 账号与配置'],
 };
 document.querySelectorAll('.nav-item').forEach(el=>{
   el.addEventListener('click',()=>switchPage(el.dataset.page));
@@ -1008,7 +1008,7 @@ function exportTopic(id){
     '',
     '【合规红线】不透露客户品牌名 / 不承诺独家 / 不虚假宣称资质',
     '',
-    '—— 生成自 OEM 获客驾驶舱'
+    '—— 生成自 自媒体工作台（护肤品版本）'
   ];
   const text=lines.join('\n');
   try{
