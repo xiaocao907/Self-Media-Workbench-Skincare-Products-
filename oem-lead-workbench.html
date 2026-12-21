@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>自媒体工作台（护肤品版本）</title>
+<title>自媒体工作台（护肤品版本） v1.1</title>
 <style>
 :root{
   --bg:#f3f4f7; --card:#ffffff; --border:#e8eaef; --border-strong:#d8dbe2;
@@ -252,7 +252,7 @@ tbody tr:hover{background:#fafbfd}
     <div class="brand">
       <div class="brand-logo">O</div>
       <div>
-        <div class="brand-name">自媒体工作台<div class="brand-sub">护肤品版本</div></div>
+        <div class="brand-name">自媒体工作台<div class="brand-sub">护肤品版本 · v1.1</div></div>
         <div class="brand-sub">护肤品代工 · B2B 运营</div>
       </div>
     </div>
@@ -529,7 +529,9 @@ tbody tr:hover{background:#fafbfd}
 <script>
 const STORE_KEY = 'oem_lead_workbench_v4';
 const PLATFORMS = ['抖音','小红书','视频号'];
-let DB = load() || defaultDB();
+const _loaded = load();
+const isFirstVisit = (_loaded === null); // localStorage 无记录才是首次访问；清空数据后 key 存在但为空，不回灌种子
+let DB = _loaded || defaultDB();
 
 function defaultDB(){
   return {
@@ -557,7 +559,7 @@ function askConfirm(msg, onOk, title){
   const ok=document.getElementById('cmOk');
   const fresh=ok.cloneNode(true);
   ok.parentNode.replaceChild(fresh, ok);
-  fresh.addEventListener('click',()=>{ closeConfirm(); if(_confirmCb)_confirmCb(); });
+  fresh.addEventListener('click',()=>{ const cb=_confirmCb; closeConfirm(); if(cb) cb(); });
 }
 function closeConfirm(){ document.getElementById('confirmModal').classList.remove('open'); _confirmCb=null; }
 function today(){ return new Date().toISOString().slice(0,10); }
@@ -889,7 +891,7 @@ function renderBoard(){
     return '<div class="board-col" data-stage="'+esc(stage)+'">'+
       '<div class="board-col-head">'+
         '<span class="bc-dot" style="background:'+stageColor(stage)+'"></span>'+
-        '<input class="bc-name" value="'+esc(stage)+'" data-stage="'+esc(stage)+'" onchange="renameStage(this)" onblur="renameStage(this)" title="点击修改列名">'+
+        '<input class="bc-name" value="'+esc(stage)+'" data-stage="'+esc(stage)+'" onchange="renameStage(this)" title="点击修改列名（回车或点空白处提交）">' +
         '<span class="bc-count">'+items.length+'</span>'+
         '<button class="bc-del" title="删除此列" onclick="deleteStage(\''+esc(stage)+'\')">✕</button>'+
       '</div>'+
@@ -965,23 +967,36 @@ function deleteTopic(id){
 let pubId=null;
 function openPublish(id){
   pubId=id;
+  const t=DB.topics.find(x=>x.id===id);
   document.getElementById('pDate').value=today();
   document.getElementById('pLeads').value=0;
+  document.getElementById('pLink').value='';
+  // 渠道默认跟随该选题的发布平台；效果重置为「好」
+  const ch=(t && PLATFORMS.indexOf(t.platform)>=0) ? t.platform : PLATFORMS[0];
+  document.getElementById('pChannel').value=ch;
+  document.getElementById('pEffect').value='好';
   document.getElementById('pubModal').classList.add('open');
 }
 function closePubModal(){ document.getElementById('pubModal').classList.remove('open'); }
 function confirmPublish(){
   const t=DB.topics.find(x=>x.id===pubId);
   if(!t) return;
+  let leadsNum=Number(document.getElementById('pLeads').value||0);
+  let leadFixNote='';
+  if(!Number.isFinite(leadsNum) || leadsNum<0){
+    leadsNum=0;
+    document.getElementById('pLeads').value=0;
+    leadFixNote='，留资数无效或为负数，已按 0 处理';
+  }
   t.status='已用';
   t.stage='发布';
-  t.leads=(t.leads||0)+Number(document.getElementById('pLeads').value||0);
+  t.leads=(t.leads||0)+leadsNum;
   t.pubDate=document.getElementById('pDate').value;
   t.pubChannel=document.getElementById('pChannel').value;
   t.pubLink=document.getElementById('pLink').value;
   t.effect=document.getElementById('pEffect').value;
   save(); closePubModal(); renderTopics(); renderBoard(); renderOverview();
-  toast('已标记发布');
+  toast('已标记发布'+leadFixNote);
 }
 
 /* ============ 导出素材单 ============ */
@@ -1120,6 +1135,7 @@ function clearData(){
 /* ============ 初始化 ============ */
 function renderAll(){ renderOverview(); renderWorks(); renderBoard(); renderTopics(); renderFavorites(); renderSources(); }
 function seedTopics(){
+  if(!isFirstVisit) return; // 用户清空过数据后不再重新灌入种子选题
   if(DB.topics.length) return;
   DB.topics=[
     {id:'seed-1',client:'A',platform:'小红书',title:'为什么你的新品老是被同行压价？源头就错了',hook:'私信拿《选厂核对清单》',angle:'避坑/内幕',date:daysAgo(0),status:'待发',stage:'文案',leads:0},
@@ -1138,7 +1154,7 @@ let _migrated=false;
 DB.topics.forEach(t=>{ if(!t.stage){ t.stage='文案'; _migrated=true; } });
 if(!Array.isArray(DB.stages) || !DB.stages.length){ DB.stages=['文案','配图','发布']; _migrated=true; }
 if(_migrated) save();
-if(!DB.works.length){
+if(isFirstVisit && !DB.works.length){
   DB.works=buildDemoWorks({}); DB.lastSync=new Date().toISOString(); save();
   setSync(false,'演示数据');
 }
