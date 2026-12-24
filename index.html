@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>自媒体工作台（护肤品版本） v1.3</title>
+<title>自媒体工作台（护肤品版本） v1.4.1</title>
 <!-- CSP 与 server.py 响应头保持一致；frame-ancestors 仅能由 HTTP 头设置，见 server.py -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -49,6 +49,47 @@ input,select,textarea{font-family:inherit;font-size:14px;color:var(--text)}
 .brand-name .ver{font-size:10px;font-weight:700;color:var(--brand-dark);background:var(--brand-soft);padding:1px 6px;border-radius:5px;letter-spacing:.3px}
 .brand-sub{font-size:11px;color:var(--text-mut);margin-top:3px;font-weight:500;white-space:nowrap}
 .brand-tag{display:inline-block;margin-top:8px;font-size:10.5px;color:#5b4bb5;background:#f2efff;border:1px solid #e6e0ff;padding:2px 8px;border-radius:20px;font-weight:600}
+/* 留资转化漏斗 / 月历 / 线索台账 / 操作历史 */
+.funnel{margin-top:16px;padding-top:14px;border-top:1px dashed var(--border-strong)}
+.funnel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.funnel-head b{font-size:13px}
+.funnel-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.funnel-step{min-width:0;background:#f8f9fc;border:1px solid var(--border);border-radius:9px;padding:9px 10px;cursor:pointer;transition:all .15s}
+.funnel-step:hover{border-color:#c9d4ff;background:#f6f8ff}
+.funnel-step .fv{font-size:19px;font-weight:800;line-height:1.1}
+.funnel-step .fl{font-size:11px;color:var(--text-mut);margin-top:3px}
+.funnel-step .fr{font-size:10.5px;color:var(--brand-dark);margin-top:2px}
+.cal-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.cal-title{font-size:15px;font-weight:700;min-width:110px;text-align:center}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-wd{text-align:center;font-size:11.5px;color:var(--text-mut);font-weight:700;padding:4px 0}
+.cal-cell{min-height:92px;border:1px solid var(--border);border-radius:9px;padding:6px;background:#fff;cursor:pointer;transition:all .15s;overflow:hidden}
+.cal-cell:hover{border-color:#c9d4ff;background:#fafbff}
+.cal-cell.out{background:#fafbfd;opacity:.55}
+.cal-cell.today{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.cal-day{font-size:11.5px;font-weight:700;color:var(--text-sub);margin-bottom:5px;display:flex;align-items:center;justify-content:space-between}
+.cal-cell.today .cal-day{color:var(--brand-dark)}
+.cal-ev{font-size:10.5px;line-height:1.35;padding:3px 5px;border-radius:5px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.cal-ev.todo{background:var(--brand-soft);color:var(--brand-dark)}
+.cal-ev.done{background:var(--ok-soft);color:var(--ok)}
+.cal-ev.over{background:var(--err-soft);color:var(--err)}
+.cal-ev:hover{filter:brightness(.96)}
+.lead-stages{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.lead-stage{flex:1;min-width:110px;background:#f8f9fc;border:1px solid var(--border);border-radius:10px;padding:10px 13px}
+.lead-stage .ls-v{font-size:20px;font-weight:800;line-height:1.1}
+.lead-stage .ls-l{font-size:11.5px;color:var(--text-mut);margin-top:3px}
+.lead-stage.hl{background:var(--ok-soft);border-color:#bfe8d0}
+.history-list{display:flex;flex-direction:column;gap:8px}
+.history-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:#fafbfd;font-size:12.5px}
+.history-item .hi-time{color:var(--text-mut);font-size:11.5px;white-space:nowrap}
+.history-item .hi-label{flex:1;color:var(--text-sub)}
+.kbd{display:inline-block;padding:1px 6px;border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:5px;background:#fff;font-size:11px;font-weight:700;color:var(--text-sub);margin:0 2px}
+@media(max-width:600px){
+  .cal-cell{min-height:64px;padding:4px}
+  .cal-ev{font-size:9.5px;padding:2px 3px}
+  .funnel-steps{grid-template-columns:repeat(3,1fr)}
+  .lead-stage{min-width:88px;flex:1 1 40%}
+}
 .nav{display:flex;flex-direction:column;gap:3px;margin-top:2px}
 .nav-group{font-size:11px;color:var(--text-mut);padding:14px 12px 6px;font-weight:700;letter-spacing:.6px}
 .nav-item{
@@ -345,9 +386,8 @@ tbody tr:hover{background:#fafbfd}
     <div class="brand">
       <div class="brand-logo">O</div>
       <div>
-        <div class="brand-name">自媒体工作台 <span class="ver">v1.3</span></div>
+        <div class="brand-name">自媒体工作台 <span class="ver">v1.4.1</span></div>
         <div class="brand-sub">护肤品版本 · OEM 获客</div>
-        <div class="brand-tag">护肤品代工 · B2B 运营</div>
       </div>
     </div>
     <nav class="nav" id="nav">
@@ -355,6 +395,7 @@ tbody tr:hover{background:#fafbfd}
       <div class="nav-item active" data-page="overview" title="总览 · 数据驾驶舱" aria-label="总览"><span class="ico" aria-hidden="true">▦</span><span>总览</span></div>
       <div class="nav-item" data-page="works" title="作品 · 同步作品列表" aria-label="作品"><span class="ico" aria-hidden="true">▤</span><span>作品</span></div>
       <div class="nav-item" data-page="publogs" title="发布记录 · 留资与效果" aria-label="发布记录"><span class="ico" aria-hidden="true">◈</span><span>发布记录</span><span class="badge" id="pubCount">0</span></div>
+      <div class="nav-item" data-page="leads" title="线索台账 · 留资明细与跟进" aria-label="线索台账"><span class="ico" aria-hidden="true">◎</span><span>线索台账</span><span class="badge" id="leadCount">0</span></div>
       <div class="nav-group">内容</div>
       <div class="nav-item" data-page="board" title="执行看板 · 内容流水线" aria-label="执行看板"><span class="ico" aria-hidden="true">▥</span><span>执行看板</span><span class="badge" id="boardCount">0</span></div>
       <div class="nav-item" data-page="topics" title="选题 · 选题池" aria-label="选题"><span class="ico" aria-hidden="true">✎</span><span>选题</span><span class="badge" id="topicCount">0</span></div>
@@ -394,7 +435,13 @@ tbody tr:hover{background:#fafbfd}
         <div class="grid-2">
           <div class="panel">
             <div class="panel-head"><h3>渠道表现</h3><span class="hint">抖音 / 小红书 / 视频号</span></div>
-            <div class="panel-body"><div class="channel-grid" id="channelStats"></div></div>
+            <div class="panel-body">
+              <div class="channel-grid" id="channelStats"></div>
+              <div class="funnel">
+                <div class="funnel-head"><b>留资转化漏斗</b><span class="hint" id="funnelHint">点阶段查看线索明细</span></div>
+                <div class="funnel-steps" id="funnelSteps"></div>
+              </div>
+            </div>
           </div>
           <div class="panel">
             <div class="panel-head"><h3>运营待办</h3><span class="hint">按紧急程度提示</span></div>
@@ -473,6 +520,35 @@ tbody tr:hover{background:#fafbfd}
         </div>
       </section>
 
+      <!-- 线索台账 -->
+      <section class="page" id="page-leads">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>线索台账</h3>
+            <div class="filter-bar">
+              <input class="search-input" id="leadSearch" placeholder="搜索称呼 / 来源选题…" oninput="renderLeads()" aria-label="搜索线索">
+              <select class="filter-select" id="leadStageFilter" onchange="renderLeads()" aria-label="按跟进阶段筛选线索">
+                <option value="all">全部阶段</option>
+                <option value="新线索">新线索</option>
+                <option value="已加微">已加微</option>
+                <option value="已发报价">已发报价</option>
+                <option value="已打样">已打样</option>
+                <option value="已成交">已成交</option>
+                <option value="已流失">已流失</option>
+              </select>
+              <select class="filter-select" id="leadClientFilter" onchange="renderLeads()" aria-label="按客户线筛选线索">
+                <option value="all">全部客户线</option>
+                <option value="A">A 线 · 卖家</option>
+                <option value="B">B 线 · 渠道</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="clearLeadFilter" onclick="clearLeadFilters()" style="display:none">清除筛选</button>
+              <button class="btn btn-primary btn-sm" onclick="openLeadModal()">+ 记一条线索</button>
+            </div>
+          </div>
+          <div class="panel-body" id="leadsBody"></div>
+        </div>
+      </section>
+
       <!-- 执行看板 -->
       <section class="page" id="page-board">
         <div class="panel" style="margin-bottom:16px">
@@ -520,6 +596,10 @@ tbody tr:hover{background:#fafbfd}
           <div class="panel-head">
             <h3>选题池</h3>
             <div class="filter-bar">
+              <div class="seg-tabs" id="topicViewTabs">
+                <button class="seg-tab on" data-v="list">列表</button>
+                <button class="seg-tab" data-v="calendar">排期月历</button>
+              </div>
               <input class="search-input" id="topicSearch" placeholder="搜索选题…" oninput="renderTopics()" aria-label="搜索选题">
               <select class="filter-select" id="topicFilter" onchange="renderTopics()" aria-label="按状态筛选选题">
                 <option value="all">全部状态</option>
@@ -528,10 +608,14 @@ tbody tr:hover{background:#fafbfd}
                 <option value="弃用">弃用</option>
               </select>
               <button class="btn btn-ghost btn-sm" id="clearTopicFilter" onclick="clearTopicFilters()" style="display:none">清除筛选</button>
+              <button class="btn btn-ghost btn-sm" id="rescheduleOverdueBtn" onclick="batchRescheduleOverdue()" style="display:none">逾期一键改到今天</button>
               <button class="btn btn-primary btn-sm" onclick="openTopicModal()">+ 新增选题</button>
             </div>
           </div>
-          <div class="panel-body" id="topicList"></div>
+          <div class="panel-body">
+            <div id="topicListView"><div id="topicList"></div></div>
+            <div id="topicCalendarView" style="display:none"></div>
+          </div>
         </div>
       </section>
 
@@ -602,7 +686,14 @@ tbody tr:hover{background:#fafbfd}
               <input type="file" id="importFile" accept=".json,application/json" aria-label="选择备份 JSON 文件" title="选择备份 JSON 文件" onchange="importData(this)" style="display:none">
               <button class="btn btn-ghost" onclick="clearData()">清空数据</button>
             </div>
-            <div class="tip" style="margin-top:10px">备份文件包含选题、作品、发布记录、收藏、看板列与账号配置；导入会覆盖当前数据，导入前请先导出留底。</div>
+            <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+              <button class="btn btn-soft btn-sm" onclick="exportCSV('topics')">选题池 CSV</button>
+              <button class="btn btn-soft btn-sm" onclick="exportCSV('publogs')">发布记录 CSV</button>
+              <button class="btn btn-soft btn-sm" onclick="exportCSV('leads')">线索台账 CSV</button>
+              <button class="btn btn-ghost btn-sm" onclick="exportReview('week')">导出周报 (MD)</button>
+              <button class="btn btn-ghost btn-sm" onclick="exportReview('month')">导出月报 (MD)</button>
+            </div>
+            <div class="tip" style="margin-top:10px">备份文件包含选题、作品、发布记录、线索台账、操作历史、收藏、看板列与账号配置；导入会覆盖当前数据，导入前请先导出留底。CSV 带 UTF-8 BOM，可直接用 Excel 打开。</div>
           </div>
         </div>
 
@@ -617,6 +708,18 @@ tbody tr:hover{background:#fafbfd}
               <div class="field"><label for="cfgProduct">产品线</label><input id="cfgProduct" oninput="saveCfg()" placeholder="例如：脱毛 / 去黑头"></div>
               <div class="field"><label for="cfgPack">包材/配方库</label><input id="cfgPack" oninput="saveCfg()" placeholder="例如：300+ 配方"></div>
             </div>
+          </div>
+        </div>
+
+        <div class="panel" style="max-width:760px">
+          <div class="panel-head"><h3>最近操作历史</h3><span class="hint">错过提示条也可恢复（最多保留 8 条）</span></div>
+          <div class="panel-body"><div class="history-list" id="historyList"></div></div>
+        </div>
+
+        <div class="panel" style="max-width:760px">
+          <div class="panel-head"><h3>快捷键</h3><span class="hint">输入框聚焦时自动禁用</span></div>
+          <div class="panel-body" style="font-size:13px;color:var(--text-sub);line-height:2.1">
+            <span class="kbd">N</span> 新建选题　<span class="kbd">/</span> 聚焦当前页搜索　<span class="kbd">1</span>–<span class="kbd">9</span> 切换页签　<span class="kbd">Esc</span> 关闭弹窗
           </div>
         </div>
       </section>
@@ -712,6 +815,64 @@ tbody tr:hover{background:#fafbfd}
   </div>
 </div>
 
+<!-- 线索弹窗 -->
+<div class="modal-mask" id="leadModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="leadModalTitle">记一条线索</h2><button class="icon-btn" onclick="closeLeadModal()" aria-label="关闭">✕</button></div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="lSource">来源选题</label>
+        <select id="lSource" onchange="syncLeadSource()"><option value="">不关联具体选题</option></select>
+        <div class="tip">选择已发布选题后，客户线与渠道会自动带出</div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="lName">称呼 / 公司</label><input id="lName" placeholder="例如：王先生 / 某品牌"></div>
+        <div class="field"><label for="lContact">联系方式</label><input id="lContact" placeholder="微信 / 手机（选填）"></div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>客户线 <span class="req">*</span></label>
+          <div class="plat-seg" id="lClientSeg" role="group" aria-label="线索客户线">
+            <div class="popt on" data-v="A">A 线 · 电商卖家</div>
+            <div class="popt" data-v="B">B 线 · 渠道商</div>
+          </div>
+        </div>
+        <div class="field"><label for="lChannel">渠道</label>
+          <select id="lChannel"><option>抖音</option><option>小红书</option><option>视频号</option><option>其他/线下</option></select>
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="lStage">跟进阶段</label>
+          <select id="lStage"><option>新线索</option><option>已加微</option><option>已发报价</option><option>已打样</option><option>已成交</option><option>已流失</option></select>
+        </div>
+        <div class="field"><label for="lDate">登记日期</label><input id="lDate" type="date"></div>
+      </div>
+      <div class="field"><label for="lNote">备注</label><textarea id="lNote" placeholder="需求、品类、预算区间等（只做记录，不代写跟进话术）"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeLeadModal()">取消</button>
+      <button class="btn btn-primary" id="leadOkBtn" onclick="saveLead()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 日期改期弹窗 -->
+<div class="modal-mask" id="dateModal">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head"><h2 id="dateModalTitle">当日排期</h2><button class="icon-btn" onclick="closeDateModal()" aria-label="关闭">✕</button></div>
+    <div class="modal-body">
+      <div class="row-2" style="margin-bottom:14px">
+        <div class="field" style="margin-bottom:0"><label for="dMoveDate">批量改期到</label><input id="dMoveDate" type="date"></div>
+        <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end"><button class="btn btn-soft" style="width:100%" onclick="moveDayTopics()">当日待发全部改期</button></div>
+      </div>
+      <div id="dateModalList"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeDateModal()">关闭</button>
+      <button class="btn btn-primary" onclick="closeDateModal();openTopicModal({date:document.getElementById('dMoveDate').value||today()})">+ 在此日期新增选题</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <!-- 居中确认弹窗 -->
@@ -731,7 +892,23 @@ const STORE_KEY = 'oem_lead_workbench_v4';
 const PLATFORMS = ['抖音','小红书','视频号'];
 const _loaded = load();
 const isFirstVisit = (_loaded === null); // localStorage 无记录才是首次访问；清空数据后 key 存在但为空，不回灌种子
-let DB = _loaded || defaultDB();
+const DB_ARRAY_KEYS = ['topics','works','sources','favorites','leads','history','stages'];
+function normalizeDB(raw){
+  const base=defaultDB();
+  if(!raw || typeof raw!=='object' || Array.isArray(raw)) return base;
+  const out=Object.assign({}, base, raw);
+  out.cfg=Object.assign({}, base.cfg, (raw.cfg && typeof raw.cfg==='object' && !Array.isArray(raw.cfg)) ? raw.cfg : {});
+  DB_ARRAY_KEYS.forEach(k=>{ if(!Array.isArray(out[k])) out[k]=base[k].slice(); });
+  if(!out.stages.length) out.stages=base.stages.slice();
+  if(out.lastBackupAt!=null && typeof out.lastBackupAt!=='string') out.lastBackupAt=null;
+  if(out.lastSync!=null && typeof out.lastSync!=='string') out.lastSync=null;
+  return out;
+}
+const _dbRepaired = !!_loaded && (
+  !_loaded.cfg || typeof _loaded.cfg!=='object' || Array.isArray(_loaded.cfg) ||
+  DB_ARRAY_KEYS.some(k=>!Array.isArray(_loaded[k]))
+);
+let DB = normalizeDB(_loaded);
 
 function defaultDB(){
   return {
@@ -740,12 +917,14 @@ function defaultDB(){
     works: [],
     sources: [],
     favorites: [],
+    leads: [],
+    history: [],
+    lastBackupAt: null,
     stages: ['文案','配图','发布'],
     lastSync: null
   };
 }
 function load(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)); }catch(e){ return null; } }
-function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function fmt(n){ if(n==null) return '0'; n=Number(n); return n>=10000 ? (n/10000).toFixed(1)+'w' : n.toLocaleString(); }
@@ -769,13 +948,47 @@ function toast(msg, action){
   t.classList.add('show');
   _toastTimer=setTimeout(()=>t.classList.remove('show'), action?8000:2200);
 }
+const MAX_HISTORY=8;
+function pushHistory(label, snapshot){
+  if(!Array.isArray(DB.history)) DB.history=[];
+  DB.history.unshift({ts:new Date().toISOString(), label, snapshot});
+  if(DB.history.length>MAX_HISTORY) DB.history.length=MAX_HISTORY;
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DB)); }
+  catch(e){ DB.history.shift(); toast('操作历史空间不足，已保留最近记录'); }
+  if(typeof renderHistory==='function') renderHistory();
+}
 function offerUndo(snapshot, label){
   _undoSnapshot=snapshot;
+  pushHistory(label, snapshot);
   toast(label+'，可撤销', {label:'撤销', on:()=>{
     try{
       DB=JSON.parse(snapshot); save(); loadCfg(); renderAll(); restoreSyncStatus(); toast('已撤销');
     }catch(e){ toast('撤销失败，请从备份文件恢复'); }
   }});
+}
+function renderHistory(){
+  const box=document.getElementById('historyList');
+  if(!box) return;
+  const hist=Array.isArray(DB.history) ? DB.history : [];
+  box.innerHTML = hist.length
+    ? hist.map((h,i)=>'<div class="history-item"><span class="hi-time">'+esc((h.ts||'').slice(5,16).replace('T',' '))+'</span>'+
+        '<span class="hi-label">'+esc(h.label)+'</span>'+
+        '<button class="btn btn-ghost btn-sm" onclick="restoreHistory('+i+')">恢复到此状态</button></div>').join('')
+    : '<div class="empty" style="padding:20px"><p>暂无操作历史</p><p class="sub">删除选题、清空数据、导入备份或删列后会在这里留下可恢复快照</p></div>';
+}
+function restoreHistory(idx){
+  const h=Array.isArray(DB.history) ? DB.history[idx] : null;
+  if(!h) return;
+  askConfirm('恢复到「'+h.label+'」之前的状态？当前数据将被替换，且本次恢复也会记入历史。', ()=>{
+    const snap=JSON.stringify(DB);
+    try{
+      const hist=DB.history.slice();
+      DB=JSON.parse(h.snapshot);
+      DB.history=[{ts:new Date().toISOString(), label:'恢复：'+h.label, snapshot:snap}, ...hist].slice(0,MAX_HISTORY);
+      save(); loadCfg(); renderAll(); restoreSyncStatus();
+      toast('已恢复到操作前状态');
+    }catch(e){ toast('恢复失败，请从备份文件重试'); }
+  }, '恢复操作');
 }
 let _lastFocus=null;
 function openModal(id, focusSel){
@@ -805,7 +1018,7 @@ function askConfirm(msg, onOk, title){
 function closeConfirm(){ closeModal('confirmModal'); _confirmCb=null; }
 document.addEventListener('keydown', e=>{
   if(e.key!=='Escape') return;
-  const order=[['confirmModal',closeConfirm],['stageModal',closeStageModal],['pubModal',closePubModal],['topicModal',closeTopicModal]];
+  const order=[['confirmModal',closeConfirm],['dateModal',closeDateModal],['leadModal',closeLeadModal],['stageModal',closeStageModal],['pubModal',closePubModal],['topicModal',closeTopicModal]];
   for(const [id, fn] of order){
     const m=document.getElementById(id);
     if(m && m.classList.contains('open')){ fn(); break; }
@@ -815,6 +1028,8 @@ document.querySelectorAll('.modal-mask').forEach(m=>{
   m.addEventListener('mousedown', e=>{
     if(e.target!==m) return;
     if(m.id==='confirmModal') closeConfirm();
+    else if(m.id==='dateModal') closeDateModal();
+    else if(m.id==='leadModal') closeLeadModal();
     else if(m.id==='stageModal') closeStageModal();
     else if(m.id==='pubModal') closePubModal();
     else closeTopicModal();
@@ -833,6 +1048,7 @@ const pageMeta = {
   overview:['总览','自媒体工作台（护肤品版本） / 数据总览'],
   works:['作品','自媒体工作台（护肤品版本） / 作品列表'],
   publogs:['发布记录','自媒体工作台（护肤品版本） / 发布战绩与留资'],
+  leads:['线索台账','自媒体工作台（护肤品版本） / 留资明细与跟进'],
   board:['执行看板','自媒体工作台（护肤品版本） / 执行流水线'],
   topics:['选题','自媒体工作台（护肤品版本） / 选题池'],
   library:['选题框架库','自媒体工作台（护肤品版本） / 选题方向与留资钩子'],
@@ -850,6 +1066,7 @@ function switchPage(p){
   if(p==='overview') renderOverview();
   if(p==='works') renderWorks();
   if(p==='publogs') renderPubLogs();
+  if(p==='leads') renderLeads();
   if(p==='board') renderBoard();
   if(p==='topics') renderTopics();
   if(p==='library') renderLibrary();
@@ -983,13 +1200,34 @@ function renderOverview(){
   if(!DB.cfg.douyin && !DB.cfg.redId && !DB.cfg.channels)
     todos.push(['⚙','var(--warn-soft)','var(--warn)','尚未配置账号，「同步作品」只加载固定演示数据（非真实同步）','settings']);
   if(todayPlan.length) todos.push(['◷','var(--ok-soft)','var(--ok)','今日排期 <b>'+todayPlan.length+' 条</b>，可在看板推进','board']);
+  const health=healthWarnings();
+  health.slice(0,2).forEach(h=>todos.push(h));
   if(!todos.length) todos.push(['✓','var(--ok-soft)','var(--ok)','当前无阻塞事项，可去框架库补充选题储备','library']);
   document.getElementById('todoList').innerHTML=todos.map(t=>
-    '<div class="todo-item btn-link" onclick="switchPage(\''+t[4]+'\')" role="button" tabindex="0">'+
+    '<div class="todo-item btn-link" onclick="'+(t[5]||'switchPage(\''+t[4]+'\')')+'" role="button" tabindex="0">'+
       '<span class="ti-ico" style="background:'+t[1]+';color:'+t[2]+'">'+t[0]+'</span>'+
       '<span class="ti-text">'+t[3]+'</span><span style="color:var(--text-mut);font-size:12px">前往 ›</span>'+
     '</div>'
   ).join('');
+
+  // 留资转化漏斗（累计留资来自发布记录，明细来自线索台账）
+  const leadsList=Array.isArray(DB.leads)?DB.leads:[];
+  const atLeast=s=>leadsList.filter(l=>s.includes(l.stage)).length;
+  const funnel=[
+    ['累计留资',leads,'all',''],
+    ['已登记线索',leadsList.length,'all',leads?Math.round(leadsList.length/leads*100)+'%':'—'],
+    ['已加微',atLeast(['已加微','已发报价','已打样','已成交']),'已加微',leads?Math.round(atLeast(['已加微','已发报价','已打样','已成交'])/leads*100)+'%':'—'],
+    ['已发报价',atLeast(['已发报价','已打样','已成交']),'已发报价',leads?Math.round(atLeast(['已发报价','已打样','已成交'])/leads*100)+'%':'—'],
+    ['已打样',atLeast(['已打样','已成交']),'已打样',leads?Math.round(atLeast(['已打样','已成交'])/leads*100)+'%':'—'],
+    ['已成交',atLeast(['已成交']),'已成交',leads?Math.round(atLeast(['已成交'])/leads*100)+'%':'—'],
+  ];
+  document.getElementById('funnelSteps').innerHTML=funnel.map(f=>
+    '<div class="funnel-step" onclick="jumpLeads(\''+f[2]+'\')" title="点击查看'+esc(f[0])+'线索">'+
+      '<div class="fv">'+fmt(f[1])+'</div><div class="fl">'+esc(f[0])+'</div>'+
+      (f[3]?'<div class="fr">'+f[3]+'</div>':'')+
+    '</div>'
+  ).join('');
+  document.getElementById('funnelHint').textContent='明细口径：发布记录累计留资 '+fmt(leads)+' · 已登记 '+leadsList.length+' 条';
 
   const parts=[['赞',like,'#3b6ef5'],['藏',fav,'#7c4dff'],['评',comment,'#17a45a'],['转',share,'#e08a00']];
   const max=Math.max(...parts.map(p=>p[1]),1);
@@ -1018,6 +1256,30 @@ function renderOverview(){
       recentPub.map(t=>'<tr><td><span class="tag tag-'+platTag(t.pubChannel||t.platform)+'">'+esc(t.pubChannel||t.platform)+'</span></td><td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.title)+'</td><td>'+esc(t.pubDate||'')+'</td><td><b>'+fmt(t.leads)+'</b></td><td><span class="tag tag-'+(t.effect==='好'?'ok':(t.effect==='差'?'err':'warn'))+'">'+esc(t.effect||'好')+'</span></td></tr>').join('')+
       '</tbody></table>'
     : '<div class="empty"><div class="big">◈</div><p>暂无发布记录</p><p class="sub">在选题或看板点「标记发布」后记录会出现在这里</p></div>';
+}
+function healthWarnings(){
+  const out=[];
+  const norm=s=>String(s||'').replace(/[\s，。？！、：；,.:;!?"'《》（）()\-—]/g,'').toLowerCase();
+  const titles=DB.topics.filter(t=>t.status!=='弃用').map(t=>({id:t.id,t:norm(t.title)})).filter(x=>x.t.length>=6);
+  let dup=0;
+  for(let i=0;i<titles.length;i++) for(let j=i+1;j<titles.length;j++){
+    if(titles[i].t.includes(titles[j].t)||titles[j].t.includes(titles[i].t)) dup++;
+  }
+  if(dup) out.push(['⚑','var(--warn-soft)','var(--warn)','发现 <b>'+dup+' 组相似选题标题</b>，建议合并或换角度','topics']);
+  const noHook=DB.topics.filter(t=>!String(t.hook||'').trim()).length;
+  if(noHook) out.push(['🎣','var(--err-soft)','var(--err)','有 <b>'+noHook+' 条选题缺少留资钩子</b>（B2B 不过审）','topics']);
+  const hasData=DB.topics.length || DB.works.length || DB.leads.length;
+  if(hasData){
+    const days=DB.lastBackupAt ? Math.floor((Date.now()-new Date(DB.lastBackupAt).getTime())/86400000) : null;
+    if(days===null) out.push(['▤','var(--brand-soft)','var(--brand-dark)','尚未导出过 JSON 备份，建议先留底','settings']);
+    else if(days>=14) out.push(['▤','var(--warn-soft)','var(--warn)','已 <b>'+days+' 天未备份</b>，建议导出 JSON 留底','settings']);
+  }
+  return out;
+}
+function jumpLeads(stage){
+  switchPage('leads');
+  const sel=document.getElementById('leadStageFilter');
+  if(sel){ sel.value=stage||'all'; renderLeads(); }
 }
 
 /* ============ 作品页 ============ */
@@ -1091,7 +1353,8 @@ function renderPubLogs(){
         '<td>'+(t.pubLink
           ? '<span class="link-btn" onclick="copyPubLink(\''+t.id+'\')" title="点击复制链接">复制链接</span>'
           : '<span style="color:var(--text-mut);font-size:12px">未填</span>')+'</td>'+
-        '<td><button class="btn btn-soft btn-sm" onclick="openPublish(\''+t.id+'\')">回填留资</button></td>'+
+        '<td style="white-space:nowrap"><button class="btn btn-soft btn-sm" onclick="openPublish(\''+t.id+'\')">回填留资</button> '+
+        '<button class="btn btn-ghost btn-sm" onclick="openLeadModal(\''+t.id+'\')">记线索</button></td>'+
       '</tr>').join('')+
       '</tbody></table>'
     : '<div class="empty"><div class="big">◈</div><p>'+(pub.length?'没有符合条件的发布记录':'暂无发布记录')+'</p><p class="sub">在选题或执行看板点「标记发布」，即可在此沉淀发布链接、渠道、留资与效果</p></div>');
@@ -1101,7 +1364,7 @@ function clearPubFilters(){
   document.getElementById('pubEffectFilter').value='all';
   renderPubLogs();
 }
-function copyText(text, okMsg){
+function copyText(text, okMsg, downloadName){
   const fallback=()=>{
     let ok=false;
     try{
@@ -1115,7 +1378,7 @@ function copyText(text, okMsg){
     else{
       const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
       const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-      a.download='复制失败-已下载文本.txt'; a.click();
+      a.download=downloadName||'复制失败-已下载文本.txt'; a.click();
       toast('剪贴板不可用，已改为下载文本文件');
     }
   };
@@ -1138,6 +1401,15 @@ function favWork(id){
 }
 
 /* ============ 选题 ============ */
+let topicView='list';
+const _now=new Date();
+let calYear=_now.getFullYear(), calMonth=_now.getMonth();
+document.getElementById('topicViewTabs').addEventListener('click',function(e){
+  const b=e.target.closest('.seg-tab'); if(!b) return;
+  topicView=b.getAttribute('data-v');
+  document.querySelectorAll('#topicViewTabs .seg-tab').forEach(x=>x.classList.toggle('on',x===b));
+  renderTopics();
+});
 function renderTopics(){
   const kw=(document.getElementById('topicSearch').value||'').trim().toLowerCase();
   const st=document.getElementById('topicFilter').value;
@@ -1149,6 +1421,12 @@ function renderTopics(){
   document.getElementById('topicCount').textContent=DB.topics.filter(t=>t.status==='待发').length;
   const filtered = !!kw || st!=='all';
   document.getElementById('clearTopicFilter').style.display = filtered ? '' : 'none';
+  const overdueN=DB.topics.filter(t=>t.status==='待发' && t.date && t.date<today()).length;
+  document.getElementById('rescheduleOverdueBtn').style.display=overdueN?'':'none';
+  document.getElementById('rescheduleOverdueBtn').textContent='逾期 '+overdueN+' 条 · 一键改到今天';
+  document.getElementById('topicListView').style.display=topicView==='list'?'':'none';
+  document.getElementById('topicCalendarView').style.display=topicView==='calendar'?'':'none';
+  if(topicView==='calendar') renderTopicCalendar();
   const box=document.getElementById('topicList');
   if(!list.length){
     box.innerHTML=filtered
@@ -1279,6 +1557,96 @@ document.getElementById('tPlatSeg').addEventListener('click',function(e){
   const b=e.target.closest('.popt'); if(!b) return;
   setSegVal('tPlatSeg', b.getAttribute('data-v'));
 });
+
+/* ============ 排期月历 ============ */
+function pad2(n){ return n<10?'0'+n:''+n; }
+function ymd(y,m,d){ return y+'-'+pad2(m+1)+'-'+pad2(d); }
+function renderTopicCalendar(){
+  const box=document.getElementById('topicCalendarView');
+  const first=new Date(calYear,calMonth,1);
+  const days=new Date(calYear,calMonth+1,0).getDate();
+  const lead=first.getDay();
+  const byDay={};
+  DB.topics.filter(t=>t.status!=='弃用' && t.date).forEach(t=>{
+    (byDay[t.date]=byDay[t.date]||[]).push(t);
+  });
+  let cells='';
+  for(let i=0;i<lead;i++) cells+='<div class="cal-cell out"></div>';
+  for(let d=1;d<=days;d++){
+    const key=ymd(calYear,calMonth,d);
+    const evs=byDay[key]||[];
+    const isToday=key===today();
+    const isOver=isToday?false:(key<today());
+    cells+='<div class="cal-cell '+(isToday?'today ':'')+(isOver?'over':'')+'" title="'+key+' · 点此改期或新增" onclick="openDateModal(\''+key+'\')">'+
+      '<div class="cal-day"><span>'+d+'</span>'+(evs.length?'<span style="font-size:10px;color:var(--text-mut)">'+evs.length+'</span>':'')+'</div>'+
+      evs.slice(0,3).map(t=>'<div class="cal-ev '+(t.status==='已用'?'done':(t.date<today()?'over':'todo'))+'" title="'+esc(t.title)+'">'+esc(t.title)+'</div>').join('')+
+      (evs.length>3?'<div style="font-size:10px;color:var(--text-mut)">+'+(evs.length-3)+' 条</div>':'')+
+    '</div>';
+  }
+  box.innerHTML='<div class="cal-head">'+
+    '<button class="btn btn-ghost btn-sm" onclick="calShift(-1)">‹ 上月</button>'+
+    '<button class="btn btn-ghost btn-sm" onclick="calShift(0)">今天</button>'+
+    '<button class="btn btn-ghost btn-sm" onclick="calShift(1)">下月 ›</button>'+
+    '<div class="cal-title">'+calYear+' 年 '+(calMonth+1)+' 月</div>'+
+    '<div style="flex:1"></div>'+
+    '<span class="hint">点日期查看 / 改期 / 当天新增；蓝色待发、绿色已发、红色逾期</span>'+
+  '</div>'+
+  '<div class="cal-grid">'+['日','一','二','三','四','五','六'].map(w=>'<div class="cal-wd">周'+w+'</div>').join('')+cells+'</div>';
+}
+function calShift(dir){
+  if(dir===0){ const d=new Date(); calYear=d.getFullYear(); calMonth=d.getMonth(); }
+  else{
+    calMonth+=dir;
+    if(calMonth<0){ calMonth=11; calYear--; }
+    if(calMonth>11){ calMonth=0; calYear++; }
+  }
+  renderTopicCalendar();
+}
+let activeDate='';
+function openDateModal(date){
+  activeDate=date;
+  const evs=DB.topics.filter(t=>t.status!=='弃用' && t.date===date);
+  document.getElementById('dateModalTitle').textContent=date+' 排期（'+evs.length+' 条）';
+  document.getElementById('dMoveDate').value=date;
+  document.getElementById('dateModalList').innerHTML=evs.length
+    ? '<div style="display:flex;flex-direction:column;gap:8px">'+evs.map(t=>
+        '<div class="history-item"><span class="tag tag-'+(t.status==='已用'?'ok':'warn')+'">'+(t.status==='已用'?'已发':'待发')+'</span>'+
+        '<span class="hi-label" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(t.title)+'">'+esc(t.title)+'</span>'+
+        (t.status==='待发'?'<button class="btn btn-ghost btn-sm" onclick="rescheduleTopic(\''+t.id+'\',today())">改到今天</button>':'')+
+        '</div>').join('')+'</div>'
+    : '<div class="empty" style="padding:22px"><p>当日暂无排期</p></div>';
+  openModal('dateModal','#dMoveDate');
+}
+function closeDateModal(){ closeModal('dateModal'); }
+function rescheduleTopic(id,date){
+  const t=DB.topics.find(x=>x.id===id);
+  if(!t) return;
+  const snap=JSON.stringify(DB);
+  t.date=date; save(); renderTopics(); renderOverview();
+  if(document.getElementById('dateModal').classList.contains('open')) openDateModal(document.getElementById('dMoveDate').value);
+  offerUndo(snap, '已改期到 '+date);
+}
+function moveDayTopics(){
+  const from=activeDate;
+  const to=document.getElementById('dMoveDate').value;
+  if(!to || from===to){ toast('请选择与目标日期不同的日期'); return; }
+  const pending=DB.topics.filter(t=>t.status==='待发' && t.date===from);
+  if(!pending.length){ toast('当日没有待发选题可改期'); return; }
+  const snap=JSON.stringify(DB);
+  pending.forEach(t=>{ t.date=to; });
+  save(); renderTopics(); renderOverview(); closeDateModal();
+  offerUndo(snap, '已把 '+pending.length+' 条改期到 '+to);
+}
+function batchRescheduleOverdue(){
+  const overdue=DB.topics.filter(t=>t.status==='待发' && t.date && t.date<today());
+  if(!overdue.length){ toast('没有逾期选题'); return; }
+  askConfirm('把 '+overdue.length+' 条逾期选题的排期统一改为今天（'+today()+'）？', ()=>{
+    const snap=JSON.stringify(DB);
+    overdue.forEach(t=>{ t.date=today(); });
+    save(); renderTopics(); renderOverview(); renderBoard();
+    offerUndo(snap, '已改期 '+overdue.length+' 条');
+  }, '逾期批量改期');
+}
 
 /* ============ 执行看板 ============ */
 const STAGE_COLOR_PALETTE = ['#3b6ef5','#7c4dff','#17a45a','#e08a00','#e5484d','#0ea5a0','#8b5cf6'];
@@ -1464,7 +1832,7 @@ function confirmPublish(){
     t.pubChannel=document.getElementById('pChannel').value;
     t.pubLink=document.getElementById('pLink').value;
     t.effect=document.getElementById('pEffect').value;
-    save(); closePubModal(); renderTopics(); renderBoard(); renderOverview(); renderPubLogs();
+    save(); closePubModal(); renderTopics(); renderBoard(); renderOverview(); renderPubLogs(); renderLeads();
     toast((isUpdate?'已更新发布信息':'已标记发布')+leadFixNote);
   }finally{
     _publishing=false;
@@ -1617,6 +1985,219 @@ document.getElementById('tplClientTabs').addEventListener('click',function(e){
   renderLibrary();
 });
 
+/* ============ 线索台账 ============ */
+const LEAD_STAGES=['新线索','已加微','已发报价','已打样','已成交','已流失'];
+function getLeads(){ if(!Array.isArray(DB.leads)) DB.leads=[]; return DB.leads; }
+function leadStageTag(s){
+  const cls = s==='已成交'?'ok':(s==='已流失'?'mut':(s==='新线索'?'warn':(s==='已加微'?'a':'b')));
+  return '<span class="tag tag-'+cls+'">'+esc(s||'新线索')+'</span>';
+}
+function renderLeads(){
+  const list=getLeads();
+  document.getElementById('leadCount').textContent=list.length;
+  const kw=(document.getElementById('leadSearch').value||'').trim().toLowerCase();
+  const st=document.getElementById('leadStageFilter').value;
+  const cl=document.getElementById('leadClientFilter').value;
+  const filtered=!!kw||st!=='all'||cl!=='all';
+  document.getElementById('clearLeadFilter').style.display=filtered?'':'none';
+  const shown=list.filter(l=>
+    (st==='all'||l.stage===st) &&
+    (cl==='all'||l.client===cl) &&
+    (!kw || [l.name,l.contact,l.sourceTitle,l.note].some(x=>String(x||'').toLowerCase().includes(kw)))
+  ).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const reached=s=>list.filter(l=>LEAD_STAGES.slice(LEAD_STAGES.indexOf(s)).includes(l.stage)).length;
+  const deal=reached('已成交');
+  const box=document.getElementById('leadsBody');
+  box.innerHTML='<div class="lead-stages">'+
+    '<div class="lead-stage"><div class="ls-v">'+list.length+'</div><div class="ls-l">登记线索</div></div>'+
+    '<div class="lead-stage"><div class="ls-v">'+reached('已加微')+'</div><div class="ls-l">已加微</div></div>'+
+    '<div class="lead-stage"><div class="ls-v">'+reached('已发报价')+'</div><div class="ls-l">报价及以后</div></div>'+
+    '<div class="lead-stage"><div class="ls-v">'+reached('已打样')+'</div><div class="ls-l">打样及以后</div></div>'+
+    '<div class="lead-stage hl"><div class="ls-v">'+deal+'</div><div class="ls-l">已成交 · 转化率 '+(list.length?(deal/list.length*100).toFixed(0):'0')+'%</div></div>'+
+  '</div>'+
+  (shown.length
+    ? '<div style="overflow-x:auto"><table><thead><tr><th>日期</th><th>称呼 / 公司</th><th>联系方式</th><th>客户线</th><th>渠道</th><th>来源选题</th><th>跟进阶段</th><th>备注</th><th>操作</th></tr></thead><tbody>'+
+      shown.map(l=>'<tr>'+
+        '<td>'+esc(l.date||'')+'</td>'+
+        '<td><b>'+esc(l.name||'未填称呼')+'</b></td>'+
+        '<td>'+esc(l.contact||'—')+'</td>'+
+        '<td><span class="tag tag-'+(l.client==='A'?'a':'b')+'">'+(l.client==='A'?'A线·卖家':'B线·渠道')+'</span></td>'+
+        '<td><span class="tag tag-'+platTag(l.channel)+'">'+esc(l.channel||'')+'</span></td>'+
+        '<td style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(l.sourceTitle||'')+'">'+esc(l.sourceTitle||'未关联')+'</td>'+
+        '<td><select class="filter-select" style="padding:4px 8px;font-size:12px" aria-label="修改跟进阶段" onchange="changeLeadStage(\''+l.id+'\',this.value)">'+
+          LEAD_STAGES.map(s=>'<option '+(l.stage===s?'selected':'')+'>'+s+'</option>').join('')+
+        '</select></td>'+
+        '<td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(l.note||'')+'">'+esc(l.note||'—')+'</td>'+
+        '<td style="white-space:nowrap"><button class="btn btn-ghost btn-sm" onclick="openLeadModal(null,\''+l.id+'\')">编辑</button> '+
+        '<button class="btn btn-ghost btn-sm" style="color:var(--err)" onclick="deleteLead(\''+l.id+'\')">删除</button></td>'+
+      '</tr>').join('')+
+      '</tbody></table></div>'
+    : '<div class="empty"><div class="big">◎</div><p>'+(filtered?'没有符合条件的线索':'暂无线索记录')+'</p><p class="sub">'+(filtered?'换个筛选条件试试':'从发布记录点「记线索」或点右上角新增；只做线索记录，不代写跟进话术')+'</p></div>');
+}
+function clearLeadFilters(){
+  document.getElementById('leadSearch').value='';
+  document.getElementById('leadStageFilter').value='all';
+  document.getElementById('leadClientFilter').value='all';
+  renderLeads();
+}
+function openLeadModal(sourceId, editId){
+  document.getElementById('lSource').innerHTML='<option value="">不关联具体选题</option>'+
+    DB.topics.filter(t=>t.status==='已用').map(t=>'<option value="'+esc(t.id)+'">'+esc(t.title)+'</option>').join('');
+  const edit=editId ? getLeads().find(x=>x.id===editId) : null;
+  document.getElementById('leadModalTitle').textContent=edit?'编辑线索':'记一条线索';
+  document.getElementById('lName').value=edit?(edit.name||''):'';
+  document.getElementById('lContact').value=edit?(edit.contact||''):'';
+  document.getElementById('lNote').value=edit?(edit.note||''):'';
+  document.getElementById('lDate').value=edit?(edit.date||today()):today();
+  document.getElementById('lStage').value=edit?(edit.stage||'新线索'):'新线索';
+  if(edit){
+    document.getElementById('lSource').value=edit.sourceId||'';
+    setLeadSeg('lClientSeg', edit.client||'A');
+    document.getElementById('lChannel').value=edit.channel||'抖音';
+  }else if(sourceId){
+    const t=DB.topics.find(x=>x.id===sourceId);
+    document.getElementById('lSource').value=sourceId;
+    if(t){ setLeadSeg('lClientSeg', t.client||'A'); document.getElementById('lChannel').value=PLATFORMS.includes(t.pubChannel||t.platform)?(t.pubChannel||t.platform):'抖音'; }
+  }else{ setLeadSeg('lClientSeg','A'); }
+  editLeadId=editId||null;
+  openModal('leadModal','#lName');
+}
+let editLeadId=null, _savingLead=false;
+function closeLeadModal(){ closeModal('leadModal'); editLeadId=null; }
+function setLeadSeg(id,v){
+  document.getElementById(id).querySelectorAll('.popt').forEach(b=>{
+    const on=b.getAttribute('data-v')===v;
+    b.classList.toggle('on',on);
+    b.style.borderColor=on?'#3b6ef5':'';
+    b.style.color=on?'#3b6ef5':'';
+  });
+}
+function getLeadSeg(id){ const on=document.getElementById(id).querySelector('.popt.on'); return on?on.getAttribute('data-v'):'A'; }
+function syncLeadSource(){
+  const id=document.getElementById('lSource').value;
+  const t=DB.topics.find(x=>x.id===id);
+  if(!t) return;
+  setLeadSeg('lClientSeg', t.client||'A');
+  if(PLATFORMS.includes(t.pubChannel||t.platform)) document.getElementById('lChannel').value=t.pubChannel||t.platform;
+}
+function saveLead(){
+  if(_savingLead || !document.getElementById('leadModal').classList.contains('open')) return;
+  _savingLead=true;
+  const btn=document.getElementById('leadOkBtn');
+  if(btn){ btn.disabled=true; btn.textContent='保存中…'; }
+  try{
+    const srcId=document.getElementById('lSource').value;
+    const t=DB.topics.find(x=>x.id===srcId);
+    const rec={
+      id:editLeadId||('l-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)),
+      sourceId:srcId||'',
+      sourceTitle:t?t.title:'',
+      client:getLeadSeg('lClientSeg'),
+      channel:document.getElementById('lChannel').value,
+      stage:document.getElementById('lStage').value,
+      name:document.getElementById('lName').value.trim(),
+      contact:document.getElementById('lContact').value.trim(),
+      note:document.getElementById('lNote').value.trim(),
+      date:document.getElementById('lDate').value||today()
+    };
+    const list=getLeads();
+    if(editLeadId){ const i=list.findIndex(x=>x.id===editLeadId); if(i>=0) list[i]=rec; }
+    else list.unshift(rec);
+    save(); closeLeadModal(); renderLeads(); renderOverview();
+    toast(editLeadId?'线索已更新':'线索已登记');
+  }finally{
+    _savingLead=false;
+    if(btn){ btn.disabled=false; btn.textContent='保存'; }
+  }
+}
+function changeLeadStage(id,stage){
+  const l=getLeads().find(x=>x.id===id);
+  if(!l) return;
+  l.stage=stage; save(); renderLeads(); renderOverview();
+  toast('阶段已更新为「'+stage+'」');
+}
+function deleteLead(id){
+  askConfirm('删除这条线索记录？删除后可在提示条或操作历史中恢复。', ()=>{
+    const snap=JSON.stringify(DB);
+    DB.leads=getLeads().filter(x=>x.id!==id);
+    save(); renderLeads(); renderOverview();
+    offerUndo(snap, '线索已删除');
+  }, '删除线索');
+}
+document.getElementById('lClientSeg').addEventListener('click',function(e){
+  const b=e.target.closest('.popt'); if(!b) return;
+  setLeadSeg('lClientSeg', b.getAttribute('data-v'));
+});
+
+/* ============ 导出 CSV / 复盘报告 ============ */
+function downloadFile(text, filename, mime, okMsg){
+  const blob=new Blob([text],{type:mime});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast(okMsg);
+}
+function csvCell(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }
+function exportCSV(kind){
+  let rows=[], name='';
+  if(kind==='topics'){
+    name='选题池-'+today()+'.csv';
+    rows=[['标题','客户线','平台','角度','留资钩子','排期日期','状态','阶段','留资','发布日期','发布渠道','效果','链接']];
+    DB.topics.forEach(t=>rows.push([t.title,t.client==='A'?'A线·卖家':'B线·渠道',t.platform,t.angle,t.hook,t.date,t.status,t.stage,t.leads||0,t.pubDate,t.pubChannel||t.platform,t.effect,t.pubLink]));
+  }else if(kind==='publogs'){
+    name='发布记录-'+today()+'.csv';
+    rows=[['发布日期','标题','客户线','渠道','留资','效果','链接']];
+    DB.topics.filter(t=>t.status==='已用').forEach(t=>rows.push([t.pubDate,t.title,t.client==='A'?'A线·卖家':'B线·渠道',t.pubChannel||t.platform,t.leads||0,t.effect,t.pubLink]));
+  }else{
+    name='线索台账-'+today()+'.csv';
+    rows=[['登记日期','称呼/公司','联系方式','客户线','渠道','来源选题','跟进阶段','备注']];
+    getLeads().forEach(l=>rows.push([l.date,l.name,l.contact,l.client==='A'?'A线·卖家':'B线·渠道',l.channel,l.sourceTitle,l.stage,l.note]));
+  }
+  const text='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  downloadFile(text, name, 'text/csv;charset=utf-8', '已导出 '+name);
+}
+function exportReview(period){
+  const now=new Date();
+  let from, label;
+  if(period==='week'){ from=daysAgo(6); label='周报 '+from+' ~ '+today(); }
+  else{ from=today().slice(0,8)+'01'; label='月报 '+from+' ~ '+today(); }
+  const inRange=d=>!!d && d>=from && d<=today();
+  const pubs=DB.topics.filter(t=>t.status==='已用' && inRange(t.pubDate||t.date));
+  const works=DB.works.filter(w=>inRange(w.date));
+  const leads=getLeads().filter(l=>inRange(l.date));
+  const sumEng=works.reduce((s,w)=>s+(w.like||0)+(w.fav||0)+(w.comment||0)+(w.share||0),0);
+  const pubLeads=pubs.reduce((s,t)=>s+(Number(t.leads)||0),0);
+  const cnt=(arr,key,val)=>arr.filter(x=>x[key]===val).length;
+  const deal=leads.filter(l=>l.stage==='已成交').length;
+  const top=[...pubs].sort((a,b)=>(Number(b.leads)||0)-(Number(a.leads)||0)).slice(0,3);
+  const md=[
+    '# 自媒体工作台 · 护肤品版本 '+label,
+    '',
+    '> 目标：护肤品 OEM/ODM 工厂 B2B 获客（A 线电商卖家/创品牌者 · B 线渠道商/批发商）',
+    '',
+    '## 核心数据',
+    '- 标记发布：'+pubs.length+' 篇',
+    '- 累计留资（发布口径）：'+pubLeads+' 条',
+    '- 新增线索（台账口径）：'+leads.length+' 条，其中已成交 '+deal+' 条',
+    '- 同步作品：'+works.length+' 篇，互动合计 '+sumEng,
+    '',
+    '## 客户线分布（发布）',
+    '- A 线电商卖家/创品牌者：'+cnt(pubs,'client','A')+' 篇，留资 '+pubs.filter(t=>t.client==='A').reduce((s,t)=>s+(Number(t.leads)||0),0),
+    '- B 线渠道商/批发商：'+cnt(pubs,'client','B')+' 篇，留资 '+pubs.filter(t=>t.client==='B').reduce((s,t)=>s+(Number(t.leads)||0),0),
+    '',
+    '## 渠道分布（发布）',
+    ...PLATFORMS.map(p=>'- '+p+'：'+pubs.filter(t=>(t.pubChannel||t.platform)===p).length+' 篇，留资 '+pubs.filter(t=>(t.pubChannel||t.platform)===p).reduce((s,t)=>s+(Number(t.leads)||0),0)),
+    '',
+    '## 留资 TOP 选题',
+    ...(top.length?top.map((t,i)=>(i+1)+'. '+t.title+'（'+fmt(t.leads)+' 条留资 · '+(t.pubChannel||t.platform)+'）'):['- 本周期暂无标记发布']),
+    '',
+    '## 线索阶段分布',
+    ...LEAD_STAGES.map(s=>'- '+s+'：'+cnt(leads,'stage',s)),
+    '',
+    '—— 生成自 自媒体工作台（护肤品版本） v1.4.1 · 数据为本地手动维护',
+  ].join('\n');
+  copyText(md, label+' 已复制到剪贴板（不可复制时自动下载 .md）', '自媒体工作台-'+label.replace(/[\s~]+/g,'_')+'.md');
+}
+
 /* ============ 收藏 ============ */
 function renderFavorites(){
   const box=document.getElementById('favList');
@@ -1661,9 +2242,10 @@ function loadCfg(){
   document.getElementById('cfgPack').value=c.pack||'';
 }
 function exportData(){
-  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='oem-驾驶舱-备份-'+today()+'.json'; a.click();
-  toast('已导出 JSON 备份');
+  DB.lastBackupAt=new Date().toISOString();
+  save();
+  downloadFile(JSON.stringify(DB,null,2), 'oem-驾驶舱-备份-'+today()+'.json', 'application/json;charset=utf-8', '已导出 JSON 备份');
+  if(document.getElementById('page-overview').classList.contains('active')) renderOverview();
 }
 function importData(input){
   const f=input.files && input.files[0];
@@ -1698,7 +2280,7 @@ function clearData(){
 }
 
 /* ============ 初始化 ============ */
-function renderAll(){ renderOverview(); renderWorks(); renderPubLogs(); renderBoard(); renderTopics(); renderLibrary(); renderFavorites(); renderSources(); }
+function renderAll(){ renderOverview(); renderWorks(); renderPubLogs(); renderLeads(); renderBoard(); renderTopics(); renderLibrary(); renderFavorites(); renderSources(); renderHistory(); }
 function seedTopics(){
   if(!isFirstVisit) return; // 用户清空过数据后不再重新灌入种子选题
   if(DB.topics.length) return;
@@ -1718,12 +2300,38 @@ seedTopics();
 let _migrated=false;
 DB.topics.forEach(t=>{ if(!t.stage){ t.stage='文案'; _migrated=true; } });
 if(!Array.isArray(DB.stages) || !DB.stages.length){ DB.stages=['文案','配图','发布']; _migrated=true; }
+if(!Array.isArray(DB.leads)){ DB.leads=[]; _migrated=true; }
+if(!Array.isArray(DB.history)){ DB.history=[]; _migrated=true; }
 if(_migrated) save();
 if(isFirstVisit && !DB.works.length){
   DB.works=buildDemoWorks({}); DB.lastSync=new Date().toISOString(); DB.syncMode='demo'; save();
   setSync(false,'演示数据 · 已同步（非真实）');
 }else restoreSyncStatus();
 renderAll();
+if(_dbRepaired){ save(); toast('本地数据不完整，已按默认结构恢复，可在设置页导入备份'); }
+
+/* ============ 键盘快捷键 ============ */
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag=((e.target && e.target.tagName)||'').toLowerCase();
+  if(tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable) return;
+  if(document.querySelector('.modal-mask.open')) return;
+  const k=e.key.toLowerCase();
+  if(k==='n'){ e.preventDefault(); openTopicModal(); return; }
+  if(k==='/'){
+    e.preventDefault();
+    const cur=(document.querySelector('.nav-item.active')||{}).dataset?.page;
+    const map={works:'worksSearch',topics:'topicSearch',library:'tplSearch',leads:'leadSearch'};
+    const el=document.getElementById(map[cur]||'');
+    if(el){ el.focus(); el.select(); }
+    else switchPage('topics');
+    return;
+  }
+  if(/^[1-9]$/.test(k)){
+    const items=[...document.querySelectorAll('.nav-item')];
+    if(items[Number(k)-1]){ e.preventDefault(); switchPage(items[Number(k)-1].dataset.page); }
+  }
+});
 </script>
 </body>
 </html>
