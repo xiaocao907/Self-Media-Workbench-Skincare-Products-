@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>自媒体工作台（护肤品版本） v1.4.1</title>
+<title>自媒体工作台（护肤品版本） v1.5</title>
 <!-- CSP 与 server.py 响应头保持一致；frame-ancestors 仅能由 HTTP 头设置，见 server.py -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -274,6 +274,18 @@ tbody tr:hover{background:#fafbfd}
 .hero-metric .hm-val{font-size:20px;font-weight:800;line-height:1.1}
 .hero-metric .hm-lab{font-size:11px;color:var(--text-mut);margin-top:3px}
 .hero-metric.warn .hm-val{color:var(--err)}
+.hero-flow{position:relative;z-index:1;background:rgba(255,255,255,.9);border:1px solid #dfe6ff;border-radius:10px;padding:10px 14px;min-width:250px;display:flex;flex-direction:column;gap:6px}
+.hero-flow .hf-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hero-flow .hf-step{font-size:11px;color:var(--brand-dark);font-weight:700}
+.hero-flow .hf-title{font-size:13px;font-weight:700;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flow-check{display:flex;gap:7px;align-items:flex-start;padding:5px 0;font-size:12px;border-bottom:1px dashed var(--border)}
+.flow-check:last-child{border-bottom:0}
+.flow-check .fc-ico{font-weight:800;flex-shrink:0}
+.flow-check.ok .fc-ico{color:var(--ok)}
+.flow-check.no .fc-ico{color:var(--err)}
+.flow-pack{white-space:pre-wrap;background:var(--brand-soft);border:1px solid #dfe6ff;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.6;max-height:210px;overflow:auto}
+.flow-paste{width:100%;min-height:58px;resize:vertical;font-size:12px}
+.flow-inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 
 /* 渠道表现 / 待办 */
 .channel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
@@ -374,6 +386,7 @@ tbody tr:hover{background:#fafbfd}
   .hero-title{font-size:16px}
   .hero-metrics{width:100%;justify-content:space-between;gap:8px}
   .hero-metric{flex:1;min-width:0;padding:7px 8px;text-align:center}
+  .hero-flow{width:100%;min-width:0}
   .filter-bar{width:100%}
   .filter-bar .search-input{flex:1;min-width:110px}
   .row-2{grid-template-columns:1fr}
@@ -386,7 +399,7 @@ tbody tr:hover{background:#fafbfd}
     <div class="brand">
       <div class="brand-logo">O</div>
       <div>
-        <div class="brand-name">自媒体工作台 <span class="ver">v1.4.1</span></div>
+        <div class="brand-name">自媒体工作台 <span class="ver">v1.5</span></div>
         <div class="brand-sub">护肤品版本 · OEM 获客</div>
       </div>
     </div>
@@ -779,6 +792,7 @@ tbody tr:hover{background:#fafbfd}
   <div class="modal">
     <div class="modal-head"><h2 id="pubModalTitle">标记发布</h2><button class="icon-btn" onclick="closePubModal()" aria-label="关闭">✕</button></div>
     <div class="modal-body">
+      <div id="pFlowPack" style="display:none;margin-bottom:16px"></div>
       <div class="field" id="pPublishHint" style="font-size:12px;color:var(--text-sub);background:var(--brand-soft);padding:9px 12px;border-radius:8px;margin-bottom:16px">标记后进入发布记录页，后续留资可在发布记录中点「回填留资」更新。</div>
       <div class="row-2">
         <div class="field"><label for="pDate">发布日期</label><input id="pDate" type="date"></div>
@@ -791,8 +805,22 @@ tbody tr:hover{background:#fafbfd}
       </div>
     </div>
     <div class="modal-foot">
+      <button class="btn btn-soft" id="pubCopyPackBtn" onclick="copyPubPack()" style="display:none">复制发布包</button>
       <button class="btn btn-ghost" onclick="closePubModal()">取消</button>
       <button class="btn btn-primary" id="pubOkBtn" onclick="confirmPublish()">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- 一键推进流程弹窗 -->
+<div class="modal-mask" id="flowModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="flowModalTitle">一键推进</h2><button class="icon-btn" onclick="closeFlowModal()" aria-label="关闭">✕</button></div>
+    <div class="modal-body" id="flowModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-soft" id="flowCopyBtn" onclick="copyFlowPack()" style="display:none">复制制作包</button>
+      <button class="btn btn-ghost" onclick="closeFlowModal()">稍后再说</button>
+      <button class="btn btn-primary" id="flowOkBtn" onclick="confirmFlowStep()">确认并下一步</button>
     </div>
   </div>
 </div>
@@ -1173,7 +1201,14 @@ function renderOverview(){
       '<div class="hero-metric"><div class="hm-val">'+active.length+'</div><div class="hm-lab">待发选题</div></div>'+
       '<div class="hero-metric '+(overdue.length?'warn':'')+'"><div class="hm-val">'+overdue.length+'</div><div class="hm-lab">逾期排期</div></div>'+
       '<div class="hero-metric"><div class="hm-val">'+todayPlan.length+'</div><div class="hm-lab">今日排期</div></div>'+
-    '</div>';
+    '</div>'+
+    ((next=> next
+      ? '<div class="hero-flow"><div class="hf-top"><span class="hf-step">'+FLOW_STEP_NAMES[flowStepOf(next)]+'</span>'+
+        '<button class="btn btn-primary btn-sm" onclick="openFlow(\''+next.id+'\')">一键推进 →</button></div>'+
+        '<div class="hf-title" title="'+esc(next.title)+'">'+esc(next.title)+'</div></div>'
+      : '<div class="hero-flow"><div class="hf-step">一键流水线</div><div class="hf-title">暂无待发选题</div>'+
+        '<button class="btn btn-ghost btn-sm" onclick="switchPage(\'library\')">去框架库转草稿</button></div>'
+    )(flowNextTopic()));
 
   // 渠道表现
   const chColor={'抖音':'#161823','小红书':'#ff2442','视频号':'#fa9d3b'};
@@ -1450,6 +1485,7 @@ function renderTopics(){
         '<span class="tag tag-'+(t.status==='待发'?'warn':(t.status==='弃用'?'mut':'ok'))+'">'+esc(t.status||'待发')+'</span>'+
       '</div></div></div>'+
       '<div class="t-actions">'+
+        (t.status==='待发'?'<button class="btn btn-primary btn-sm" onclick="event.stopPropagation();openFlow(\''+t.id+'\')">一键推进</button>':'')+
         '<button class="btn btn-soft btn-sm" onclick="event.stopPropagation();openPublish(\''+t.id+'\')">'+(t.status==='已用'?'更新发布':'标记发布')+'</button>'+
         '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();exportTopic(\''+t.id+'\')">导出素材单</button>'+
         '<button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();toggleStatus(\''+t.id+'\',\'弃用\')">弃用</button>'+
@@ -1794,11 +1830,14 @@ function openPublish(id){
   const t=DB.topics.find(x=>x.id===id);
   if(!t) return;
   const isUpdate=t.status==='已用';
-  document.getElementById('pubModalTitle').textContent = isUpdate ? '更新发布信息 / 回填留资' : '标记发布';
+  const flow=_flowActive && flowStepOf(t)===2;
+  document.getElementById('pubModalTitle').textContent = flow ? FLOW_STEP_NAMES[2] : (isUpdate ? '更新发布信息 / 回填留资' : '标记发布');
   document.getElementById('pLeadsLabel').textContent = isUpdate ? '累计留资数（覆盖原值）' : '留资数';
-  document.getElementById('pPublishHint').textContent = isUpdate
-    ? '该选题已发布，留资数为累计值；确认后覆盖原记录，不会重复新增发布记录。'
-    : '标记后进入发布记录页，后续拿到私信可在发布记录点「回填留资」更新。';
+  document.getElementById('pPublishHint').textContent = flow
+    ? '第 3 步：人工核对渠道/日期/留资/链接后确认，即写入发布记录并同步执行看板；发完平台后可点「记线索」。'
+    : (isUpdate
+      ? '该选题已发布，留资数为累计值；确认后覆盖原记录，不会重复新增发布记录。'
+      : '标记后进入发布记录页，后续拿到私信可在发布记录点「回填留资」更新。');
   document.getElementById('pDate').value = isUpdate ? (t.pubDate||today()) : today();
   document.getElementById('pLeads').value = isUpdate ? (t.leads||0) : 0;
   document.getElementById('pLink').value = isUpdate ? (t.pubLink||'') : '';
@@ -1806,9 +1845,14 @@ function openPublish(id){
   const ch=(t && PLATFORMS.indexOf(t.pubChannel||t.platform)>=0) ? (t.pubChannel||t.platform) : PLATFORMS[0];
   document.getElementById('pChannel').value=ch;
   document.getElementById('pEffect').value=isUpdate ? (t.effect||'好') : '好';
+  const packBox=document.getElementById('pFlowPack');
+  packBox.style.display=flow?'':'none';
+  document.getElementById('pubCopyPackBtn').style.display=flow?'':'none';
+  document.getElementById('pubOkBtn').textContent=flow?'确认并发布':'确认';
+  if(flow) packBox.innerHTML='<div class="flow-pack">'+esc(pubPackText(t))+'</div>'+checkListHTML(flowChecks(t));
   openModal('pubModal','#pLeads');
 }
-function closePubModal(){ closeModal('pubModal'); }
+function closePubModal(){ _flowActive=false; closeModal('pubModal'); }
 function confirmPublish(){
   if(_publishing || !document.getElementById('pubModal').classList.contains('open')) return;
   const t=DB.topics.find(x=>x.id===pubId);
@@ -1867,6 +1911,152 @@ function exportTopic(id){
     '—— 生成自 自媒体工作台（护肤品版本）'
   ];
   copyText(lines.join('\n'), '素材单已复制到剪贴板');
+}
+
+/* ============ 一键推进：选题 → 制作包 → 发布（3 道人工闸门） ============ */
+const _flowDraft={}; // shortcut: 粘贴位仅存内存，刷新即清空
+let _flowActive=false, _flowId=null;
+const FLOW_STEP_NAMES=['第 1 步 · 核对选题','第 2 步 · 核对制作包','第 3 步 · 核对发布信息'];
+
+function flowStepOf(t){
+  if(!t || t.status!=='待发') return -1;
+  const i=['文案','配图','发布'].indexOf(t.stage||'文案');
+  return i<0?0:i;
+}
+function flowNextTopic(){
+  const list=DB.topics.filter(t=>t.status==='待发');
+  if(!list.length) return null;
+  return list.slice().sort((a,b)=>(a.date||'9999-99-99').localeCompare(b.date||'9999-99-99'))[0];
+}
+function flowChecks(t){
+  const hook=String(t.hook||'').trim();
+  const hasHook=/私信|留资|拿|领|加微|报价|清单|资料/.test(hook);
+  const hasAbs=/最好|最全|第一|顶级|100%|绝对|唯一|永久|最强/.test(String(t.title||''));
+  const c=DB.cfg||{};
+  const filled=['line','moq','sample','product','pack'].filter(k=>String(c[k]||'').trim()).length;
+  return [
+    {ok:!!hook && hasHook, text:'留资钩子已填且含引导动作（B2B 规则）'},
+    {ok:PLATFORMS.indexOf(t.platform)>=0, text:'发布平台：'+(t.platform||'未选')},
+    {ok:!hasAbs, text:hasAbs?'标题含绝对化用词，建议先改':'标题无绝对化/功效夸大用词'},
+    {ok:filled>=3, text:'工厂资料卡已填 '+filled+'/5 项（MOQ/打样/产线/产品/包材）'},
+    {ok:!(t.date && t.date<today()), text:(t.date && t.date<today())?'排期已逾期（'+t.date+'），建议改期':'排期：'+(t.date||'未定')}
+  ];
+}
+function checkListHTML(items){
+  return items.map(x=>'<div class="flow-check '+(x.ok?'ok':'no')+'"><span class="fc-ico">'+(x.ok?'✓':'!')+'</span><span>'+esc(x.text)+'</span></div>').join('');
+}
+function flowSpec(platform){
+  return platform==='小红书'
+    ? '3:4 竖版 1080×1440，首图突出留资钩子；不给客户品牌名'
+    : '9:16 竖版 1080×1920，首屏 3 秒点明痛点与留资动作；不给客户品牌名';
+}
+function makePackText(t){
+  const c=DB.cfg||{}, d=_flowDraft[t.id]||{};
+  return [
+    '【制作包】'+t.title,
+    '客户线：'+(t.client==='A'?'A线 · 电商卖家/创品牌者':'B线 · 渠道商/批发商'),
+    '平台：'+t.platform+'　角度：'+t.angle+'　排期：'+(t.date||'未定'),
+    '留资钩子：'+t.hook,
+    '',
+    '【工厂资料卡】',
+    '产线：'+(c.line||'待填'),'MOQ：'+(c.moq||'待填'),'打样：'+(c.sample||'待填'),
+    '备案：'+(c.record||'待填'),'产品线：'+(c.product||'待填'),'包材/配方：'+(c.pack||'待填'),
+    '',
+    '【配图规格】'+flowSpec(t.platform),
+    '',
+    '【文案粘贴位】'+(d.copy?d.copy:'（秀才提供后粘贴）'),
+    '【标签粘贴位】'+(d.tags?d.tags:'（#代工厂 #护肤品OEM 等，人工核对）'),
+    '',
+    '【核对清单】',
+    ...flowChecks(t).map(x=>(x.ok?'✓ ':'! ')+x.text),
+    '',
+    '【制作分工】文案给秀才，图片给画师',
+    '【合规红线】不透露客户品牌名 / 不承诺独家 / 不虚假宣称资质',
+    '',
+    '—— 生成自 自媒体工作台（护肤品版本）'
+  ].join('\n');
+}
+function pubPackText(t){
+  const d=_flowDraft[t.id]||{};
+  const ch=document.getElementById('pChannel').value;
+  return [
+    '【发布包】'+t.title,
+    '渠道：'+ch+'　发布日期：'+(document.getElementById('pDate').value||today())+'　留资数：'+(document.getElementById('pLeads').value||0),
+    '',
+    '【正文粘贴位】'+(d.copy?d.copy:'（秀才提供后粘贴）'),
+    '【标签粘贴位】'+(d.tags?d.tags:'（人工核对）'),
+    '【留资钩子】'+t.hook,
+    '【发布链接】'+(document.getElementById('pLink').value||'（发布后回填）'),
+    '',
+    '【核对清单】',
+    ...flowChecks(t).map(x=>(x.ok?'✓ ':'! ')+x.text),
+    '',
+    '【合规红线】不透露客户品牌名 / 不承诺独家 / 不虚假宣称资质',
+    '—— 生成自 自媒体工作台（护肤品版本）'
+  ].join('\n');
+}
+function saveFlowDraft(id){
+  const ca=document.getElementById('flowCopy'), ta=document.getElementById('flowTags');
+  if(ca||ta){
+    const d=_flowDraft[id]||{};
+    if(ca) d.copy=ca.value.trim();
+    if(ta) d.tags=ta.value.trim();
+    _flowDraft[id]=d;
+  }
+}
+function openFlow(id){
+  const t=DB.topics.find(x=>x.id===id);
+  const step=flowStepOf(t);
+  if(step<0){ toast('该选题已不在待发流程中'); return; }
+  _flowId=id;
+  document.getElementById('flowModalTitle').textContent=FLOW_STEP_NAMES[step];
+  const d=_flowDraft[id]||{};
+  const body=document.getElementById('flowModalBody');
+  const copyBtn=document.getElementById('flowCopyBtn');
+  const okBtn=document.getElementById('flowOkBtn');
+  if(step===0){
+    copyBtn.style.display='none';
+    okBtn.textContent='确认选题 → 生成制作包';
+    body.innerHTML=
+      '<div class="flow-pack"><b>'+esc(t.title)+'</b>\n'+
+      '客户线：'+(t.client==='A'?'A线 · 卖家':'B线 · 渠道')+'　平台：'+esc(t.platform||'')+'　角度：'+esc(t.angle||'')+'\n'+
+      '留资钩子：'+esc(t.hook||'（空）')+'</div>'+
+      '<div style="margin-top:12px">'+checkListHTML(flowChecks(t))+'</div>'+
+      '<div class="tip" style="margin-top:10px">确认后自动同步执行看板到「配图」，并进入第 2 步制作包核对。</div>';
+  }else{
+    copyBtn.style.display='';
+    okBtn.textContent='确认制作包 → 去发布';
+    body.innerHTML=
+      '<div class="flow-pack" id="flowPackPreview">'+esc(makePackText(t))+'</div>'+
+      '<div class="flow-inline"><button class="btn btn-soft btn-sm" onclick="copyFlowPack()">复制制作包（给秀才 / 画师）</button>'+
+      '<span class="hint">文案与配图仍由人工提供，工作台只整理与核对</span></div>'+
+      '<div class="field"><label for="flowCopy">文案粘贴位（可选，仅本次流程内保留）</label><textarea class="flow-paste" id="flowCopy" placeholder="由秀才提供文案后粘贴到这里，会带入发布包">'+esc(d.copy||'')+'</textarea></div>'+
+      '<div class="field"><label for="flowTags">标签粘贴位（可选）</label><input id="flowTags" placeholder="#护肤品OEM #代工厂 …" value="'+esc(d.tags||'')+'"></div>'+
+      '<div style="margin-top:10px">'+checkListHTML(flowChecks(t))+'</div>';
+  }
+  openModal('flowModal', step===0?'#flowOkBtn':'#flowCopy');
+}
+function closeFlowModal(){ closeModal('flowModal'); }
+function copyFlowPack(){
+  const t=DB.topics.find(x=>x.id===_flowId); if(!t) return;
+  saveFlowDraft(t.id);
+  document.getElementById('flowPackPreview').textContent=makePackText(t);
+  copyText(makePackText(t),'制作包已复制到剪贴板');
+}
+function copyPubPack(){
+  const t=DB.topics.find(x=>x.id===_flowId); if(!t) return;
+  copyText(pubPackText(t),'发布包已复制到剪贴板');
+}
+function confirmFlowStep(){
+  const t=DB.topics.find(x=>x.id===_flowId);
+  const step=flowStepOf(t);
+  if(step<0) return;
+  if(step===0){
+    closeFlowModal(); t.stage='配图'; save(); renderAll(); openFlow(t.id);
+  }else if(step===1){
+    saveFlowDraft(t.id); t.stage='发布'; save(); renderAll(); closeFlowModal();
+    _flowActive=true; openPublish(t.id);
+  }
 }
 
 /* ============ 数据源（红狐热点/爆文） ============ */
@@ -2193,7 +2383,7 @@ function exportReview(period){
     '## 线索阶段分布',
     ...LEAD_STAGES.map(s=>'- '+s+'：'+cnt(leads,'stage',s)),
     '',
-    '—— 生成自 自媒体工作台（护肤品版本） v1.4.1 · 数据为本地手动维护',
+    '—— 生成自 自媒体工作台（护肤品版本） v1.5 · 数据为本地手动维护',
   ].join('\n');
   copyText(md, label+' 已复制到剪贴板（不可复制时自动下载 .md）', '自媒体工作台-'+label.replace(/[\s~]+/g,'_')+'.md');
 }
