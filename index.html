@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>自媒体工作台（护肤品版本） v1.5</title>
+<title>自媒体工作台（护肤品版本） v1.5.2</title>
 <!-- CSP 与 server.py 响应头保持一致；frame-ancestors 仅能由 HTTP 头设置，见 server.py -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -399,7 +399,7 @@ tbody tr:hover{background:#fafbfd}
     <div class="brand">
       <div class="brand-logo">O</div>
       <div>
-        <div class="brand-name">自媒体工作台 <span class="ver">v1.5</span></div>
+        <div class="brand-name">自媒体工作台 <span class="ver">v1.5.2</span></div>
         <div class="brand-sub">护肤品版本 · OEM 获客</div>
       </div>
     </div>
@@ -418,7 +418,7 @@ tbody tr:hover{background:#fafbfd}
       <div class="nav-item" data-page="settings" title="设置 · 账号与数据管理" aria-label="设置"><span class="ico" aria-hidden="true">⚙</span><span>设置</span></div>
     </nav>
     <div class="sidebar-foot">
-      <span class="sf-dot"></span>数据本地存储 · 手动同步<br>红狐数据通道已接入
+      <span class="sf-dot"></span>数据本地存储 · 手动同步<br>红狐通道预留 · 当前演示数据
     </div>
   </aside>
 
@@ -586,14 +586,14 @@ tbody tr:hover{background:#fafbfd}
         <div class="panel" style="margin-bottom:18px">
           <div class="panel-head">
             <h3>选题参考 · 数据源</h3>
-            <span class="hint">来自红狐 · 热点与爆文</span>
+            <span class="hint">演示数据 · 热点与爆文（红狐待接入）</span>
           </div>
           <div class="panel-body">
             <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center">
               <button class="btn btn-soft btn-sm" onclick="loadSources('douyin')">⟳ 抖音热榜</button>
               <button class="btn btn-soft btn-sm" onclick="loadSources('xhs')">⟳ 小红书热点</button>
               <button class="btn btn-ghost btn-sm" onclick="loadSources('darkhorse')">⟳ 黑马爆文</button>
-              <span class="hint" id="sourceHint">未拉取 · 点击按钮加载参考数据</span>
+              <span class="hint" id="sourceHint">未拉取 · 点击按钮加载演示参考数据</span>
             </div>
             <div id="sourceList">
               <div class="empty" style="padding:26px">
@@ -1046,7 +1046,7 @@ function askConfirm(msg, onOk, title){
 function closeConfirm(){ closeModal('confirmModal'); _confirmCb=null; }
 document.addEventListener('keydown', e=>{
   if(e.key!=='Escape') return;
-  const order=[['confirmModal',closeConfirm],['dateModal',closeDateModal],['leadModal',closeLeadModal],['stageModal',closeStageModal],['pubModal',closePubModal],['topicModal',closeTopicModal]];
+  const order=[['confirmModal',closeConfirm],['dateModal',closeDateModal],['leadModal',closeLeadModal],['stageModal',closeStageModal],['pubModal',closePubModal],['topicModal',closeTopicModal],['flowModal',closeFlowModal]];
   for(const [id, fn] of order){
     const m=document.getElementById(id);
     if(m && m.classList.contains('open')){ fn(); break; }
@@ -1060,6 +1060,7 @@ document.querySelectorAll('.modal-mask').forEach(m=>{
     else if(m.id==='leadModal') closeLeadModal();
     else if(m.id==='stageModal') closeStageModal();
     else if(m.id==='pubModal') closePubModal();
+    else if(m.id==='flowModal') closeFlowModal();
     else closeTopicModal();
   });
 });
@@ -2085,7 +2086,7 @@ function renderSources(){
   const box=document.getElementById('sourceList');
   const hint=document.getElementById('sourceHint');
   if(!DB.sources.length){
-    if(hint) hint.textContent='未拉取 · 点击按钮加载参考数据';
+    if(hint) hint.textContent='未拉取 · 点击按钮加载演示参考数据';
     box.innerHTML='<div class="empty" style="padding:24px"><p>尚未拉取参考数据</p></div>';
     return;
   }
@@ -2383,7 +2384,7 @@ function exportReview(period){
     '## 线索阶段分布',
     ...LEAD_STAGES.map(s=>'- '+s+'：'+cnt(leads,'stage',s)),
     '',
-    '—— 生成自 自媒体工作台（护肤品版本） v1.5 · 数据为本地手动维护',
+    '—— 生成自 自媒体工作台（护肤品版本） v1.5.2 · 数据为本地手动维护',
   ].join('\n');
   copyText(md, label+' 已复制到剪贴板（不可复制时自动下载 .md）', '自媒体工作台-'+label.replace(/[\s~]+/g,'_')+'.md');
 }
